@@ -81,7 +81,7 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 <div class="tabs" role="tablist"><button role="tab" id="tab-lib">Morceaux</button><button role="tab" id="tab-lists">Listes</button><button role="tab" id="tab-set">Paramètres</button></div></div></header>
 <main class="w">
 <form id="setup" hidden><h2>Colle le lien de ton dossier</h2><label for="surl">Lien du dossier Google Drive</label><input id="surl" inputmode="url" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off"><p id="serr" role="alert"></p><div class="row"><button class="pri" id="sgo">Afficher mes partitions</button><button type="button" class="sec" id="sno" hidden>Annuler</button></div>
-<h3>Où trouver ce lien</h3><ol><li>Dans Google Drive, ouvre le menu ⋮ du dossier, puis Partager.</li><li>Sous Accès général, choisis « Tous les utilisateurs disposant du lien », en lecteur.</li><li>Touche « Copier le lien » et colle-le ici.</li></ol><p>Toute personne qui a ce lien peut lire le dossier : ne le diffuse pas.</p></form>
+<h3>Où trouver ce lien</h3><ol><li>Dans Google Drive, ouvre le menu ⋮ du dossier, puis Partager.</li><li>Sous Accès général, choisis « Tous les utilisateurs disposant du lien », en lecteur.</li><li>Touche « Copier le lien » et colle-le ici.</li></ol><h3>Numéroter tes morceaux</h3><p>C’est facultatif. Commence le nom du fichier par le numéro : « 48 - Sweet Caroline.pdf ».</p><p>Toute personne qui a ce lien peut lire le dossier : ne le diffuse pas.</p></form>
 <section id="lib"><input id="q" type="search" placeholder="Titre ou numéro" aria-label="Chercher un morceau" autocomplete="off">
 <div class="chips" id="chips"></div><ul id="songs"></ul><p class="msg" id="empty" hidden></p>
 </section>
@@ -89,8 +89,9 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 <section id="set" hidden>
 <h2>Dossier de partitions</h2><p id="fname"></p><div class="row"><button class="pri" id="chg">Changer de dossier</button><button class="sec" id="sync">Actualiser depuis Drive</button></div>
 <h2>Jouer sans réseau</h2><p id="onhere"></p><div class="row"><button class="sec" id="all">Tout charger sur cet appareil</button></div>
+<h2>Numéros des morceaux</h2><p>Le numéro vient du début du nom du fichier dans Drive. Par exemple, « 48 - Sweet Caroline.pdf » donne le numéro 48. « 48. », « 48_ » et « N°48 » marchent aussi, et « 20-21 - » pour un morceau sur deux numéros.</p><p>Sans numéro, les morceaux sont classés par ordre alphabétique. Après avoir renommé un fichier, touche « Actualiser depuis Drive ».</p>
 <h2>Lecture</h2><div class="row" role="group" aria-label="Affichage de la page"><button class="sec opt" data-fit="1">Page entière</button><button class="sec opt" data-fit="">Pleine largeur</button></div><div class="row" role="group" aria-label="Couleurs"><button class="sec opt" data-night="">Fond blanc</button><button class="sec opt" data-night="1">Fond noir</button></div>
-<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 4</p>
+<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 5</p>
 </section>
 </main>
 <div id="pick" hidden><div class="w"><span id="pickt"></span><button class="pri" id="pickok">Terminé</button></div></div>
@@ -130,7 +131,7 @@ async function walk(id,dir,out,deep=0){let tok;const subs=[];do{const r=await ap
   for(const f of r.files)f.mimeType==='application/pdf'?out.push(song({id:f.id,title:f.name,m:f.modifiedTime},dir)):subs.push(f);tok=r.nextPageToken}while(tok);
  if(deep<6)await Promise.all(subs.map(f=>walk(f.id,dirName(f.name),out,deep+1)));return out}
 const root=id=>api('/'+id,{fields:'id,name,mimeType'});
-function song(f,dir){let t=f.title.replace(/\.pdf$/i,'').replace(/_\d{8}_\d{6}$/,''),n='';const m=t.match(/^(\d+(?:-\d+)?)\s+-\s+(.+)$/);if(m){n=m[1];t=m[2]}
+function song(f,dir){let t=f.title.replace(/\.pdf$/i,'').replace(/_\d{8}_\d{6}$/,''),n='';const m=t.match(/^(\d{1,3}(?:-\d{1,3})?)(?:\s+[-–—]\s*|[-–—]\s+|[.)]\s+|[.)](?=\p{L})|_+)(.+)$/u)||t.match(/^n\s*[°º]\s*(\d{1,3}(?:-\d{1,3})?)[\s_.):–—-]+(.+)$/i);if(m){n=m[1].replace(/\b0+(?=\d)/g,'');t=m[2]}
  t=t.replace(/[-_ ]+(tenor_sax|saxophone_t[ée]nor)(?:_(\d))?$/i,(_,a,b)=>b?' (ténor '+b+')':'').replace(/_/g,' ').replace(/\s+/g,' ').trim();
  return{id:f.id,t,n,dir,m:f.m||''}}
 const dirName=t=>t.replace(/^BANDA[_ ]/i,'').replace(/[_ ]+SAXO T[ÉE]NOR$/i,'').replace(/_/g,' ');
@@ -154,10 +155,10 @@ const cur=id=>S.lists.find(l=>l.id===id);
 function render(err){if(!$('setup').hidden)return;
  for(const t of['lib','lists','set']){$('tab-'+t).setAttribute('aria-selected',S.tab===t);$(t).hidden=S.tab!==t}
  const p=S.pick&&cur(S.pick);$('pick').hidden=!p;if(p)$('pickt').textContent=p.name+' : '+p.items.length+' morceau'+(p.items.length>1?'x':'');
- const dirs=[...new Set(S.songs.map(s=>s.dir))].sort();if(S.dir&&!dirs.includes(S.dir))S.dir='';
+ const nums=S.songs.some(s=>s.n),dirs=[...new Set(S.songs.map(s=>s.dir))].sort();$('q').placeholder=nums?'Titre ou numéro':'Titre';if(S.dir&&!dirs.includes(S.dir))S.dir='';
  $('chips').hidden=dirs.length<2;$('chips').innerHTML=['',...dirs].map(d=>`<button data-dir="${esc(d)}" aria-pressed="${S.dir===d}">${esc(d||'Tout')}</button>`).join('');
  const v=visible();
- $('songs').innerHTML=v.map(s=>{const on=p&&p.items.some(i=>find(i)===s);return`<li><button class="song${on?' on':''}" data-id="${esc(s.id)}"${p?` aria-pressed="${!!on}"`:''}>${p?`<span class="ok">${on?'✓':''}</span>`:''}<span class="num">${esc(s.n)}</span><span class="t">${esc(s.t)}${dirs.length>1?`<small>${esc(s.dir)}</small>`:''}</span></button></li>`}).join('');
+ $('songs').innerHTML=v.map(s=>{const on=p&&p.items.some(i=>find(i)===s);return`<li><button class="song${on?' on':''}" data-id="${esc(s.id)}"${p?` aria-pressed="${!!on}"`:''}>${p?`<span class="ok">${on?'✓':''}</span>`:''}${nums?`<span class="num">${esc(s.n)}</span>`:''}<span class="t">${esc(s.t)}${dirs.length>1?`<small>${esc(s.dir)}</small>`:''}</span></button></li>`}).join('');
  $('empty').hidden=!!v.length;$('empty').textContent=S.songs.length?'Aucun morceau ne correspond.':typeof err==='string'?err:'Chargement de ta bibliothèque depuis Google Drive…';
  if(S.tab==='lists')renderLists();if(S.tab==='set')renderSet()}
 function renderSet(){$('fname').textContent=S.nom||'Aucun dossier choisi';const n=S.songs.filter(s=>S.have.has('pdf:'+ver(s))).length;$('onhere').textContent=n+' partition'+(n>1?'s':'')+' sur '+S.songs.length+' déjà sur cet appareil.';for(const b of document.querySelectorAll('.opt'))b.setAttribute('aria-pressed','fit'in b.dataset?R.fit===!!b.dataset.fit:R.night===!!b.dataset.night);$('out').textContent=S.bye?'Confirmer : effacer d’ici partitions et listes':'Déconnecter cet appareil'}
