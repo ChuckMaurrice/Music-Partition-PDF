@@ -90,7 +90,7 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 <h2>Dossier de partitions</h2><p id="fname"></p><div class="row"><button class="pri" id="chg">Changer de dossier</button><button class="sec" id="sync">Actualiser depuis Drive</button></div>
 <h2>Jouer sans réseau</h2><p id="onhere"></p><div class="row"><button class="sec" id="all">Tout charger sur cet appareil</button></div>
 <h2>Lecture</h2><div class="row" role="group" aria-label="Affichage de la page"><button class="sec opt" data-fit="1">Page entière</button><button class="sec opt" data-fit="">Pleine largeur</button></div><div class="row" role="group" aria-label="Couleurs"><button class="sec opt" data-night="">Fond blanc</button><button class="sec opt" data-night="1">Fond noir</button></div>
-<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div>
+<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 4</p>
 </section>
 </main>
 <div id="pick" hidden><div class="w"><span id="pickt"></span><button class="pri" id="pickok">Terminé</button></div></div>
@@ -121,8 +121,8 @@ const total=()=>S.songs.length+' morceaux · '+S.songs.filter(s=>S.have.has('pdf
 
 /* Lecture du dossier partagé par lien. La clé identifie l'appli auprès de Google ; elle n'ouvre aucun compte. */
 const KEY='AIzaSyDsivQ62kKljBTMi87ArNXU_w2JAGMd2qg';
-const why=e=>({acces:'Dossier introuvable. Vérifie qu’il est partagé avec « Tous les utilisateurs disposant du lien ».',cle:'L’appli n’est pas autorisée par Google (clé absente ou refusée).',quota:'Google limite les demandes pour le moment. Réessaie dans quelques minutes.'}[e?.code]||'Google Drive injoignable. Vérifie le réseau.');
-async function api(path,q){if(!KEY)throw{code:'cle'};const u='https://www.googleapis.com/drive/v3/files'+path+'?'+new URLSearchParams({...q,supportsAllDrives:'true',key:KEY});
+const why=e=>({acces:'Dossier introuvable. Vérifie qu’il est partagé avec « Tous les utilisateurs disposant du lien ».',vieux:'Cette version de l’appli est périmée. Recharge la page.',cle:'Google refuse la demande de l’appli. Si tu utilises un bloqueur ou une navigation privée stricte, désactive-le pour ce site.',quota:'Google limite les demandes pour le moment. Réessaie dans quelques minutes.'}[e?.code]||'Google Drive injoignable. Vérifie le réseau.');
+async function api(path,q){if(!KEY)throw{code:'vieux'};const u='https://www.googleapis.com/drive/v3/files'+path+'?'+new URLSearchParams({...q,supportsAllDrives:'true',key:KEY});
  for(let n=0;;n++){let a;const x=new AbortController,t=setTimeout(()=>x.abort(),60000);try{a=await fetch(u,{signal:x.signal});if(a.ok)return q.alt?await a.arrayBuffer():await a.json()}catch{throw{code:'offline'}}finally{clearTimeout(t)}
   const b=await a.text(),slow=a.status===429||a.status>=500||/ateLimit|automated/.test(b);if(slow&&n<2){await new Promise(r=>setTimeout(r,2000*(n+1)));continue}
   throw{code:slow?'quota':a.status===404||/insufficientFilePermissions|notFound/.test(b)?'acces':'cle'}}}
@@ -245,6 +245,6 @@ $('share').onclick=async()=>{const u=location.href.split('#')[0]+'#c='+pack();tr
  S.nom=await get('nom');S.songs=await get('songs')||[];S.all=await get('lists')||[];S.lists=shown();await clean();
  if(cfg&&!c){setup(false);status(total());render();sync()}else{setup(true);if(c){$('surl').value=location.href;await link(c)}}
  if(c&&cfg)history.replaceState(null,'',location.pathname);
- navigator.serviceWorker?.register('sw.js').catch(()=>{})})();
+ const sw=navigator.serviceWorker;if(sw){const had=!!sw.controller;let due=false;const go=()=>{if(due&&$('reader').hidden&&!loadingAll&&!$('surl').value&&!S.pick&&document.activeElement?.id!=='newn')location.reload()};sw.addEventListener('controllerchange',()=>{if(had){due=true;go()}});document.addEventListener('visibilitychange',go);sw.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}})();
 }
 </script></body></html>
