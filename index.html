@@ -3,7 +3,7 @@
 <title>Mes partitions</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#c8102e"><meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;font-src 'self' data: blob:;worker-src 'self' blob:;connect-src 'self' https://www.googleapis.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;font-src 'self' data: blob:;worker-src 'self' blob:;connect-src 'self' https://www.googleapis.com https://content.googleapis.com">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Partitions">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -102,7 +102,7 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 <h2>Numéros des morceaux</h2><p>Le numéro vient du début du nom du fichier dans Drive. Par exemple, « 48 - Sweet Caroline.pdf » donne le numéro 48. « 48. », « 48_ » et « N°48 » marchent aussi, et « 20-21 - » pour un morceau sur deux numéros.</p><p>Sans numéro, les morceaux sont classés par ordre alphabétique. Après avoir renommé un fichier, touche « Actualiser depuis Drive ».</p>
 <h2>Lecture</h2><div class="row" role="group" aria-label="Affichage de la page"><button class="sec opt" data-fit="1">Page entière</button><button class="sec opt" data-fit="">Pleine largeur</button></div><div class="row" role="group" aria-label="Couleurs"><button class="sec opt" data-night="">Fond blanc</button><button class="sec opt" data-night="1">Fond noir</button></div>
 <h2>Annotations et listes</h2><p>Dans une partition, touche le crayon pour surligner ou écrire. Le PDF dans Drive n’est jamais modifié.</p><div id="gbox"><p id="gstat"></p><div class="row"><button class="sec" id="gsync"></button></div></div><p>Sans synchronisation, tu peux passer tes annotations par un fichier : envoie-le, puis ouvre-le ici sur l’autre appareil.</p><div class="row"><button class="sec" id="aout">Envoyer mes annotations</button><button class="sec" id="ain">Ouvrir un fichier d’annotations</button><input type="file" id="afile" hidden></div>
-<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 10 · <a href="confidentialite.html">Confidentialité</a></p>
+<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 11 · <a href="confidentialite.html">Confidentialité</a></p>
 </section>
 </main>
 <div id="pick" hidden><div class="w"><span id="pickt"></span><button class="pri" id="pickok">Terminé</button></div></div>
@@ -135,9 +135,18 @@ const total=()=>S.songs.length+' morceaux · '+S.songs.filter(s=>S.have.has('pdf
 
 /* Lecture du dossier partagé par lien. La clé identifie l'appli auprès de Google ; elle n'ouvre aucun compte. */
 const KEY='AIzaSyDsivQ62kKljBTMi87ArNXU_w2JAGMd2qg';
-const why=e=>({acces:'Dossier introuvable. Vérifie qu’il est partagé avec « Tous les utilisateurs disposant du lien ».',vieux:'Cette version de l’appli est périmée. Recharge la page.',cle:'Google refuse la demande de l’appli. Si tu utilises un bloqueur ou une navigation privée stricte, désactive-le pour ce site.',quota:'Google limite les demandes pour le moment. Réessaie dans quelques minutes.'}[e?.code]||'Google Drive injoignable. Vérifie le réseau.');
+const why=e=>({acces:'Dossier introuvable. Vérifie qu’il est partagé avec « Tous les utilisateurs disposant du lien ».',vieux:'Cette version de l’appli est périmée. Recharge la page.',cle:'Google refuse la demande de l’appli. Si tu utilises un bloqueur ou une navigation privée stricte, désactive-le pour ce site.',bloque:'Google bloque les téléchargements depuis cette connexion pour le moment. Réessaie plus tard, ou avec un autre réseau (la 4G par exemple).',quota:'Google limite les demandes pour le moment. Réessaie dans quelques minutes.'}[e?.code]||'Google Drive injoignable. Vérifie le réseau.');
+/* Téléchargement d'un PDF. Google bloque parfois les téléchargements dont la clé est dans l'adresse (page « automated queries », sans CORS :
+   le navigateur ne voit qu'une erreur réseau). On met donc la clé en en-tête, puis on essaie l'autre serveur, puis l'ancienne façon. */
+const HOSTS=[['www',1],['content',1],['www',0]];
+async function file(id){let last;for(const[h,head]of HOSTS){const x=new AbortController,t=setTimeout(()=>x.abort(),45000);
+  try{const a=await fetch(`https://${h}.googleapis.com/drive/v3/files/${id}?`+new URLSearchParams({alt:'media',supportsAllDrives:'true',...(head?{}:{key:KEY})}),{signal:x.signal,headers:head?{'X-Goog-Api-Key':KEY}:{}});if(a.ok)return await a.arrayBuffer();
+   const b=await a.text();if(a.status===404||/insufficientFilePermissions|notFound/.test(b))throw{code:'acces'};last={code:a.status===429||a.status>=500||/ateLimit|automated/.test(b)?'quota':'cle'}}
+  catch(e){if(e?.code==='acces')throw e;last={code:'offline'}}finally{clearTimeout(t)}}
+ /* Drive répond pour le reste : c'est un blocage du téléchargement, pas une panne de réseau */
+ if(last.code==='offline'&&await root(id).then(()=>true,()=>false))last={code:'bloque'};throw last}
 async function api(path,q){if(!KEY)throw{code:'vieux'};const u='https://www.googleapis.com/drive/v3/files'+path+'?'+new URLSearchParams({...q,supportsAllDrives:'true',key:KEY});
- for(let n=0;;n++){let a;const x=new AbortController,t=setTimeout(()=>x.abort(),60000);try{a=await fetch(u,{signal:x.signal});if(a.ok)return q.alt?await a.arrayBuffer():await a.json()}catch{throw{code:'offline'}}finally{clearTimeout(t)}
+ for(let n=0;;n++){let a;const x=new AbortController,t=setTimeout(()=>x.abort(),60000);try{a=await fetch(u,{signal:x.signal});if(a.ok)return await a.json()}catch{throw{code:'offline'}}finally{clearTimeout(t)}
   const b=await a.text(),slow=a.status===429||a.status>=500||/ateLimit|automated/.test(b);if(slow&&n<2){await new Promise(r=>setTimeout(r,2000*(n+1)));continue}
   throw{code:slow?'quota':a.status===404||/insufficientFilePermissions|notFound/.test(b)?'acces':'cle'}}}
 /* path : dossiers déjà ouverts, pour qu'un raccourci vers un dossier parent ne tourne pas en rond */
@@ -165,10 +174,10 @@ async function sync(){if(syncing||!cfg)return;syncing=true;$('sync').disabled=tr
 async function clean(){const live=new Set(S.songs.map(s=>'pdf:'+ver(s)));S.have=new Set;for(const k of await keys())if(String(k).startsWith('pdf:'))live.has(k)?S.have.add(k):await del(k)}
 function bytes(b){const u=new Uint8Array(b);if(!String.fromCharCode(...u.slice(0,1024)).includes('%PDF'))throw{code:'format'};return u}
 const flying=new Map();
-async function pdf(s){const k='pdf:'+ver(s),c=await get(k);if(c)return c;if(!flying.has(k))flying.set(k,(async()=>{const u=bytes(await api('/'+s.id,{alt:'media'}));await put(k,u);S.have.add(k);return u})().finally(()=>flying.delete(k)));return flying.get(k)}
+async function pdf(s){const k='pdf:'+ver(s),c=await get(k);if(c)return c;if(!flying.has(k))flying.set(k,(async()=>{const u=bytes(await file(s.id));await put(k,u);S.have.add(k);return u})().finally(()=>flying.delete(k)));return flying.get(k)}
 async function loadAll(){if(loadingAll)return;loadingAll=true;$('all').disabled=true;const todo=S.songs.filter(s=>!S.have.has('pdf:'+ver(s)));let ok=0,ko=0,err;
- const work=async()=>{for(let s;s=todo.shift();){try{await pdf(s);ok++}catch(e){ko++;err=e;if(['offline','cle','quota'].includes(e?.code))todo.length=0}status(`Chargement… ${ok} faits, ${todo.length} restants`)}};
- await Promise.all([work(),work(),work()]);navigator.storage?.persist?.();loadingAll=false;$('all').disabled=false;status(total());render();toast(ko?ko+' non chargé(s). '+why(err):'Toutes les partitions sont sur cet appareil.')}
+ const work=async()=>{for(let s;s=todo.shift();){try{await pdf(s);ok++}catch(e){ko++;err=e;if(['offline','cle','quota','bloque'].includes(e?.code))todo.length=0}status(`Chargement… ${ok} faits, ${todo.length} restants`)}};
+ await Promise.all([work(),work()]);navigator.storage?.persist?.();loadingAll=false;$('all').disabled=false;status(total());render();toast(ko?ko+' non chargé(s). '+why(err):'Toutes les partitions sont sur cet appareil.')}
 
 /* Bibliothèque */
 const num=s=>s.n?parseInt(s.n):1e6;
@@ -224,7 +233,7 @@ function read(set,k){R.set=set;$('reader').hidden=false;history.pushState({r:1},
 function wait(m,retry){$('wait').hidden=!m;$('wait').textContent=m||'';if(retry){const b=document.createElement('button');b.className='pri';b.textContent='Réessayer';b.onclick=ev=>{ev.stopPropagation();openSong(R.k,1)};$('wait').append(b)}}
 async function openSong(k,p){const run=++R.run,s=R.set[k];bar(true,3000);R.k=k;R.doc?.destroy();R.doc=null;R.box={};$('pg').hidden=true;E.undo=[];R.ann={p:{}};$('rt').textContent=(R.set.length>1?(k+1)+'/'+R.set.length+' · ':'')+s.t;$('rp').textContent='';wait('Chargement…');
  try{const[u,an]=await Promise.all([pdf(s),get('ann:'+s.id)]);if(run!==R.run)return;R.ann=an||{p:{}};const d=await pdfjsLib.getDocument({data:u.slice(),isEvalSupported:false}).promise;if(run!==R.run)return d.destroy();R.doc=d;R.p=p<0?d.numPages:1;await draw(p<0);const n=R.set[k+1];if(n)pdf(n).catch(()=>{})}
- catch(e){if(run===R.run)wait(e?.code==='offline'?'Cette partition n’est pas encore sur cet appareil et Drive est injoignable.':e?.code==='format'?'Drive n’a pas renvoyé un PDF lisible.':e?.code==='acces'?'Drive ne trouve plus ce fichier : il a été déplacé, remplacé ou n’est plus partagé. La liste est en cours d’actualisation, ferme puis rouvre le morceau.':e?.code?why(e):'Cet appareil n’arrive pas à afficher ce PDF ('+(e?.name||'erreur')+' : '+String(e?.message||e).slice(0,120)+').',true);if(run===R.run&&e?.code==='acces')sync()}}
+ catch(e){if(e?.name==='InvalidPDFException'){await del('pdf:'+ver(s));S.have.delete('pdf:'+ver(s))}if(run===R.run)wait(e?.code==='offline'?'Cette partition n’est pas encore sur cet appareil et Drive est injoignable.':e?.code==='format'?'Drive n’a pas renvoyé un PDF lisible.':e?.code==='acces'?'Drive ne trouve plus ce fichier : il a été déplacé, remplacé ou n’est plus partagé. La liste est en cours d’actualisation, ferme puis rouvre le morceau.':e?.code?why(e):'Cet appareil n’arrive pas à afficher ce PDF ('+(e?.name||'erreur')+' : '+String(e?.message||e).slice(0,120)+').',true);if(run===R.run&&e?.code==='acces')sync()}}
 /* Cherche la zone encrée pour supprimer les marges blanches */
 async function crop(pg,p){const B=R.box,run=R.run;if(B[p])return B[p];const v=pg.getViewport({scale:1}),k=500/Math.max(v.width,v.height),w=pg.getViewport({scale:k}),c=document.createElement('canvas');c.width=Math.ceil(w.width);c.height=Math.ceil(w.height);const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:w}).promise.catch(e=>{if(run===R.run)throw e});
  const d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=0,f=0;for(let i=0,y=0;y<c.height;y++)for(let X=0;X<c.width;X++,i+=4)if(d[i]+d[i+1]+d[i+2]<600){if(X<a)a=X;if(X>e)e=X;if(y<b)b=y;if(y>f)f=y}
