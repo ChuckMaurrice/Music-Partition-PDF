@@ -76,12 +76,12 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 #ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 #ann path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--c)}#ann .h{mix-blend-mode:multiply}
 #ann text{font-family:Barlow,system-ui,sans-serif;font-weight:600;fill:var(--c);stroke:var(--halo,#fff);paint-order:stroke;stroke-linejoin:round}
-.h0{--c:#ffe100}.h1{--c:#86ee83}.h2{--c:#ffa9cf}.p0{--c:#d4001f}.p1{--c:#0b3fd6}.p2{--c:#111}
-.night #ann{--halo:#000}.night .h{mix-blend-mode:normal!important;opacity:.45}.night .p0{--c:#ff6b7d}.night .p1{--c:#86adff}.night .p2{--c:#fff}
+.h0{--c:#ffe100}.h1{--c:#86ee83}.h2{--c:#ffa9cf}.p0{--c:#d4001f}.p1{--c:#0b3fd6}.p2{--c:#111}.h3{--c:#8fd3ff}.h4{--c:#ffb866}.h5{--c:#cfb0ff}.h6{--c:#ff9a90}.h7{--c:#cfcfcf}.p3{--c:#0a7a2f}.p4{--c:#d25500}.p5{--c:#7a1fc2}.p6{--c:#d6128a}.p7{--c:#7a4a1c}
+.night #ann{--halo:#000}.night .h{mix-blend-mode:normal!important;opacity:.45}.night .p0{--c:#ff6b7d}.night .p1{--c:#86adff}.night .p2{--c:#fff}.night .p3{--c:#6fdc8c}.night .p4{--c:#ffa35c}.night .p5{--c:#cb9bff}.night .p6{--c:#ff86cc}.night .p7{--c:#d9a873}
 #stage.edit{overflow:auto;touch-action:none;scrollbar-width:none;margin-bottom:0;cursor:crosshair;user-select:none;-webkit-user-select:none}#stage.edit::-webkit-scrollbar{display:none}
 #tools{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;background:#170b0d;color:#fff;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
-#tools div{display:flex;gap:2px;align-items:center}#tools button{flex:none;font-size:15px;padding:0 10px}#tools button[aria-pressed=true]{background:#fff;color:#170b0d}#tools button:disabled{opacity:.35}#tools .ico{padding:0;font-size:22px}#tools #edone{background:var(--red);color:#fff}
-#tools .sw{width:44px;padding:0;display:grid;place-items:center}#tools .sw i{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid #fff}#tools .sw[aria-pressed=true]{background:none}#tools .sw[aria-pressed=true] i{outline:3px solid #fff;outline-offset:2px}#tools .p2 i{background:#111}
+#tools div{display:flex;gap:2px;align-items:center}#tools button{flex:none;font-size:15px;padding:0 10px}#tools button[aria-pressed=true]{background:#fff;color:#170b0d}#tools button:disabled{opacity:.35}@media(max-width:374px){#tools button{padding:0 5px;font-size:14px}}#tools .ico{padding:0;font-size:22px}#tools #edone{background:var(--red);color:#fff}
+#tools #cols{width:min(100%,366px)}#tools #cols.off{visibility:hidden}#tools .sw{flex:1 1 0;min-width:0;max-width:44px;padding:0;display:grid;place-items:center}#tools .sw i{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid #fff}#tools .sw[aria-pressed=true]{background:none}#tools .sw[aria-pressed=true] i{outline:3px solid #fff;outline-offset:2px}#tools .p2 i{background:#111}
 #reader :focus-visible{outline-color:#ff7184}#stage:focus-visible{outline:none}
 #tform{position:absolute;inset:0 0 auto;z-index:3;display:flex;gap:8px;background:#170b0d;padding:calc(8px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}#tform input{flex:1;height:44px;border:0;border-radius:8px;padding:0 12px;background:#fff;color:#111;font-size:17px}
 </style></head><body>
@@ -103,14 +103,14 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 <h2>Numéros des morceaux</h2><p>Le numéro vient du début du nom du fichier dans Drive. Par exemple, « 48 - Sweet Caroline.pdf » donne le numéro 48. « 48. », « 48_ » et « N°48 » marchent aussi, et « 20-21 - » pour un morceau sur deux numéros.</p><p>Sans numéro, les morceaux sont classés par ordre alphabétique. Après avoir renommé un fichier, touche « Tout synchroniser ».</p>
 <h2>Lecture</h2><div class="row" role="group" aria-label="Affichage de la page"><button class="sec opt" data-fit="1">Page entière</button><button class="sec opt" data-fit="">Pleine largeur</button></div><div class="row" role="group" aria-label="Couleurs"><button class="sec opt" data-night="">Fond blanc</button><button class="sec opt" data-night="1">Fond noir</button></div>
 <h2>Annotations</h2><p>Dans une partition, touche le crayon pour surligner ou écrire. Le PDF dans Drive n’est jamais modifié.</p><div id="fbox"><p>Sans compte Google connecté, tu peux passer tes annotations par un fichier : envoie-le, puis ouvre-le ici sur l’autre appareil.</p><div class="row"><button class="sec" id="aout">Envoyer mes annotations</button><button class="sec" id="ain">Ouvrir un fichier d’annotations</button><input type="file" id="afile" hidden></div></div>
-<h2>Appareils</h2><p>Sur un autre appareil, connecte le même compte Google : ton dossier suit. Sans compte, ce lien ouvre l’appli avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 16 · <a href="confidentialite.html">Confidentialité</a></p>
+<h2>Appareils</h2><p>Sur un autre appareil, connecte le même compte Google : ton dossier suit. Sans compte, ce lien ouvre l’appli avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 17 · <a href="confidentialite.html">Confidentialité</a></p>
 </section>
 </main>
 <div id="pick" hidden><div class="w"><span id="pickt"></span><button class="pri" id="pickok">Terminé</button></div></div>
 </div>
 <div id="reader" hidden><div id="bar"><button id="close" aria-label="Fermer la partition">✕</button><b id="rt"></b><span id="rp"></span><button id="edit" aria-label="Annoter la partition"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="display:block" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg></button><button id="fit"></button><button id="night" aria-label="Inverser pour jouer dans le noir">Nuit</button><button id="full" aria-label="Plein écran">⛶</button></div><div id="stage" tabindex="0"><div id="pg"><canvas id="cv"></canvas><svg id="ann" aria-hidden="true"></svg></div><div id="wait"></div></div>
 <form id="tform" hidden><input id="ttxt" aria-label="Texte à écrire sur la partition" placeholder="Écris ici" maxlength="120" autocomplete="off"><button class="pri">OK</button></form>
-<div id="tools" role="toolbar" aria-label="Annotation" hidden><div><button data-tool="h">Surligner</button><button data-tool="p">Stylo</button><button data-tool="t">Texte</button><button data-tool="g">Gomme</button><button id="edone">Terminé</button></div><div><span id="cols" style="display:contents"></span><button id="esize"></button><button class="ico" data-zoom="0.67" aria-label="Dézoomer">−</button><button class="ico" data-zoom="1.5" aria-label="Zoomer">+</button><button class="ico" id="eundo" aria-label="Annuler la dernière action">↶</button></div></div></div>
+<div id="tools" role="toolbar" aria-label="Annotation" hidden><div><button data-tool="h">Surligner</button><button data-tool="p">Stylo</button><button data-tool="t">Texte</button><button data-tool="g">Gomme</button><button id="edone">Terminé</button></div><div id="cols" role="group" aria-label="Couleur"></div><div><button id="esize"></button><button class="ico" data-zoom="0.67" aria-label="Dézoomer">−</button><button class="ico" data-zoom="1.5" aria-label="Zoomer">+</button><button class="ico" id="eundo" aria-label="Annuler la dernière action">↶</button></div></div></div>
 <div id="toast" role="status" hidden></div>
 <script src="lib/pdf.min.js"></script>
 <script>
@@ -255,7 +255,7 @@ $('lists').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b
 pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
 let bt;const bar=(on,ms)=>{$('bar').hidden=!on;clearTimeout(bt);if(on&&ms)bt=setTimeout(()=>$('bar').hidden=true,ms)};
 const R={set:[],k:0,p:1,doc:null,run:0,fit:true,night:false,box:{}};let lock=null;
-const pref=()=>put('pref',{fit:R.fit,night:R.night});
+const pref=()=>put('pref',{fit:R.fit,night:R.night,col:E.col,size:E.size});
 async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('reader').hidden)wake()});
 function read(set,k){R.set=set;$('reader').hidden=false;history.pushState({r:1},'');wake();if($('full').hidden===false&&!matchMedia('(display-mode:fullscreen)').matches)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});$('stage').focus();openSong(k,1)}
@@ -287,7 +287,7 @@ let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!
 /* Annotations : posées par-dessus la page, en coordonnées du PDF. Le fichier Drive n'est jamais modifié.
    ann:<id> = {p:{page:{u:date,i:[éléments]}}} ; élément = trait {k:'h'|'p',c,w,d:[x,y…]} ou texte {k:'t',c,s,x,y,t} */
 const E={tool:'h',col:{h:0,p:0},size:1,z:1,undo:[],pts:new Map(),cur:null,pin:null,txt:null};
-const NAMES={h:['Jaune','Vert','Rose'],p:['Rouge','Bleu','Noir']},SIZES=[['Fin',.6],['Moyen',1],['Large',1.8]];
+const NAMES={h:['Jaune','Vert','Rose','Bleu','Orange','Violet','Rouge','Gris'],p:['Rouge','Bleu','Noir','Vert','Orange','Violet','Rose','Marron']},SIZES=[['Fin',.6],['Moyen',1],['Large',1.8]];
 const items=()=>R.ann.p[R.p]?.i||[],kind=t=>t==='h'?'h':'p';
 const trace=d=>{if(d.length<4)return`M${d[0]} ${d[1]}l.01 0`;let o=`M${d[0]} ${d[1]}`;for(let i=2;i<d.length-2;i+=2)o+=`Q${d[i]} ${d[i+1]} ${(d[i]+d[i+2])/2} ${(d[i+1]+d[i+3])/2}`;return o+`L${d.at(-2)} ${d.at(-1)}`};
 function paint(list=items()){const el=a=>a.k==='t'?`<text class="p${+a.c}" data-i="${list.indexOf(a)}" x="${+a.x}" y="${+a.y}" font-size="${+a.s}" stroke-width="${a.s*.22}">${esc(a.t)}</text>`:`<path class="${a.k==='h'?'h h':'p'}${+a.c}" d="${trace(a.d.map(Number))}" stroke-width="${+a.w}"/>`;
@@ -303,9 +303,9 @@ function commit(p,l){const g=R.ann.p[p]||{i:[]},x={...g.x},r={...g.r},had=new Se
 function change(l){if(!E.kept){E.kept=true;navigator.storage?.persist?.()}E.undo.push([R.p,items()]);commit(R.p,l)}
 function undo(){const u=E.undo.pop();if(!u)return;const turn=u[0]!==R.p;R.p=u[0];commit(...u);if(turn)draw(false,true)}
 function edit(on){if(on&&!R.doc)return;if(!on)closeText(true);R.edit=on;E.z=1;E.pts.clear();E.cur=E.pin=null;$('tools').hidden=!on;bar(!on,3000);tools();$('stage').focus();draw();if(!on)soon()}
-function tools(){for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',b.dataset.tool===E.tool);const k=kind(E.tool);$('cols').innerHTML=E.tool==='g'?'':NAMES[k].map((n,i)=>`<button class="sw ${k+i}" data-col="${i}" aria-label="${n}" aria-pressed="${E.col[k]===i}"><i></i></button>`).join('');$('esize').hidden=E.tool==='g';$('esize').textContent=SIZES[E.size][0];$('esize').setAttribute('aria-label','Taille : '+SIZES[E.size][0]);$('eundo').disabled=!E.undo.length}
+function tools(){for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',b.dataset.tool===E.tool);const k=kind(E.tool);$('cols').className=E.tool==='g'?'off':'';$('cols').innerHTML=NAMES[k].map((n,i)=>`<button class="sw ${k+i}" data-col="${i}" aria-label="${n}" aria-pressed="${E.col[k]===i}"><i></i></button>`).join('');$('esize').style.visibility=E.tool==='g'?'hidden':'';$('esize').textContent=SIZES[E.size][0];$('esize').setAttribute('aria-label','Taille : '+SIZES[E.size][0]);$('eundo').disabled=!E.undo.length}
 $('edit').onclick=()=>edit(true);
-$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;closeText(true);if(b.id==='edone')return edit(false);if(b.id==='eundo')return undo();if(b.id==='esize')E.size=(E.size+1)%3;else if(d.tool)E.tool=d.tool;else if(d.col)E.col[kind(E.tool)]=+d.col;
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;closeText(true);if(b.id==='edone')return edit(false);if(b.id==='eundo')return undo();if(b.id==='esize')E.size=(E.size+1)%3;else if(d.tool)E.tool=d.tool;else if(d.col)E.col[kind(E.tool)]=+d.col;if(d.col||b.id==='esize')pref();
  else if(d.zoom){const q=$('stage').getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;zoom(E.z*d.zoom,...frac(x,y),x,y);draw(false,true)}tools()};
 /* Zoom : garde sous (x,y) le point de la page situé à la fraction (fx,fy) */
 const frac=(x,y)=>{const q=$('pg').getBoundingClientRect();return[(x-q.left)/q.width,(y-q.top)/q.height]};
@@ -373,7 +373,7 @@ async function cloud(){if(!G.on||!fresh())return;if(G.busy){G.again=true;return}
 function renew(){if(!CLIENT||!G.on||G.need)return;if(fresh())return cloud();if($('reader').hidden&&S.tab==='lib'&&!S.pick&&!$('q').value&&document.activeElement?.id!=='q'&&!document.hidden&&Date.now()-S.t0<15000){login(true);return'parti'}}
 $('gsync').onclick=async()=>{if(G.on&&!G.need){Object.assign(G,{on:false,tok:null,mail:'',at:0});await gsave();renderSet();toast('Compte déconnecté. Rien n’est effacé.')}else login(false)};$('sgg').onclick=()=>login(false);
 /* Transfert vers un autre appareil par fichier */
-const okItem=a=>{const n=v=>Number.isFinite(v),c=[0,1,2].includes(a?.c);if(!c)return null;if(a.k==='t')return n(a.x)&&n(a.y)&&n(a.s)&&typeof a.t==='string'?{k:'t',c:a.c,s:a.s,x:a.x,y:a.y,t:a.t.slice(0,120)}:null;return(a.k==='h'||a.k==='p')&&n(a.w)&&Array.isArray(a.d)&&a.d.length>1&&a.d.length%2===0&&a.d.every(n)?{k:a.k,c:a.c,w:a.w,d:a.d}:null};
+const okItem=a=>{const n=v=>Number.isFinite(v),c=Number.isInteger(a?.c)&&a.c>=0&&a.c<8;if(!c)return null;if(a.k==='t')return n(a.x)&&n(a.y)&&n(a.s)&&typeof a.t==='string'?{k:'t',c:a.c,s:a.s,x:a.x,y:a.y,t:a.t.slice(0,120)}:null;return(a.k==='h'||a.k==='p')&&n(a.w)&&Array.isArray(a.d)&&a.d.length>1&&a.d.length%2===0&&a.d.every(n)?{k:a.k,c:a.c,w:a.w,d:a.d}:null};
 $('aout').onclick=async()=>{const ann=await allAnn();const n=Object.keys(ann).length;if(!n)return toast('Aucune annotation sur cet appareil.');
  const f=new File([JSON.stringify({app:'mes-partitions',v:1,ann})],'mes-annotations.txt',{type:'text/plain'});
  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
@@ -404,7 +404,7 @@ async function link(c){$('serr').textContent='';if(!c){$('serr').textContent='Ce
  $('sgo').disabled=false;$('sgo').textContent='Afficher mes partitions'}
 $('setup').onsubmit=e=>{e.preventDefault();link(parse($('surl').value))};
 $('share').onclick=async()=>{const u=location.href.split('#')[0]+'#c='+pack();try{await navigator.clipboard.writeText(u);toast('Lien copié. Ouvre-le sur ton autre appareil.')}catch{toast('Copie refusée par le navigateur.')}};
-(async()=>{S.t0=Date.now();Object.assign(R,await get('pref')||{});await back();if(typeof S.hello==='string'&&!fresh()){toast(S.hello);S.hello=null}cfg=await get('cfg')||null;if(!cfg?.id)cfg=null;const c=location.hash?parse(location.hash):null;
+(async()=>{S.t0=Date.now();{const o=await get('pref')||{};R.fit=o.fit??true;R.night=!!o.night;for(const k of['h','p'])if(NAMES[k][o.col?.[k]])E.col[k]=o.col[k];if(SIZES[o.size])E.size=o.size}await back();if(typeof S.hello==='string'&&!fresh()){toast(S.hello);S.hello=null}cfg=await get('cfg')||null;if(!cfg?.id)cfg=null;const c=location.hash?parse(location.hash):null;
  S.nom=await get('nom');S.miss=await get('miss')||[];S.auto=await get('auto');S.songs=await get('songs')||[];S.all=await get('lists')||[];S.lists=shown();await clean();S.auto??=S.songs.length>0&&S.have.size>=S.songs.length*.8;
  if(cfg&&!c){setup(false);status(total());if(S.go)S.tab='set';render();S.go?loadAll(S.go.part):sync()}else{setup(true);if(!c&&G.on&&fresh()){status('Recherche de ton dossier…');cloud().then(()=>{if(!cfg)status('Choix du dossier')})}if(c){$('surl').value=location.href;await link(c)}}
  if(c&&cfg)history.replaceState(null,'',location.pathname);
