@@ -29,7 +29,6 @@ header :focus-visible{outline-color:#fff}
 .tabs{display:flex;gap:6px;margin-top:14px}
 .tabs button{color:#fff}.tabs button[aria-selected=true]{background:#fff;color:#a80d27}
 main{padding-block:16px 110px}
-#tools button{flex:1 1 150px;font-size:15px}
 #q{width:100%;height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px;font-size:17px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 8px}
 .chips+.chips{padding-top:0}.chips button{flex:none;border:1.5px solid var(--line);border-radius:22px;font-weight:500}
@@ -59,8 +58,8 @@ h2{font:700 32px/1.05 "Barlow Condensed",Impact,sans-serif;margin:8px 0;overflow
 #bar button{padding:0 10px;font-size:15px;color:#fff}
 #stage{flex:1;overflow:auto;background:#fff;position:relative;touch-action:pan-y pinch-zoom}
 #stage.night{background:#000}#stage.night canvas{filter:invert(1)}
-#stage canvas{display:block;margin:auto}
-#stage.fit{display:grid;place-items:center;overflow:hidden}
+#pg{position:relative;margin:auto;isolation:isolate}#pg canvas{display:block;width:100%;height:100%}
+#stage.fit{display:grid;overflow:hidden}
 #wait{position:absolute;inset:0;display:grid;place-content:center;color:#555;padding:24px;text-align:center;gap:12px}
 #stage.night #wait{color:#ccc}
 @media(max-width:480px){.num{width:58px;font-size:20px}.song{gap:8px}h1{font-size:38px}#bar button{padding:0 7px}}
@@ -74,6 +73,17 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 #setup h3{margin:28px 0 0}#setup ol{list-style:decimal;padding-left:22px}#setup li{display:list-item;border:0;margin:8px 0}
 #set h2{margin-top:28px}#set h2:first-child{margin-top:8px}#set p{margin:4px 0;color:var(--soft);overflow-wrap:anywhere}.opt{flex:1 1 130px}.opt[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media(max-width:480px){.tabs button{padding:0 11px}}
+#ann{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#ann path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--c)}#ann .h{mix-blend-mode:multiply}
+#ann text{font-family:Barlow,system-ui,sans-serif;font-weight:600;fill:var(--c);stroke:var(--halo,#fff);paint-order:stroke;stroke-linejoin:round}
+.h0{--c:#ffe100}.h1{--c:#86ee83}.h2{--c:#ffa9cf}.p0{--c:#d4001f}.p1{--c:#0b3fd6}.p2{--c:#111}
+.night #ann{--halo:#000}.night .h{mix-blend-mode:normal!important;opacity:.45}.night .p0{--c:#ff6b7d}.night .p1{--c:#86adff}.night .p2{--c:#fff}
+#stage.edit{overflow:auto;touch-action:none;scrollbar-width:none;margin-bottom:0;cursor:crosshair;user-select:none;-webkit-user-select:none}#stage.edit::-webkit-scrollbar{display:none}
+#tools{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;background:#170b0d;color:#fff;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+#tools div{display:flex;gap:2px;align-items:center}#tools button{flex:none;font-size:15px;padding:0 10px}#tools button[aria-pressed=true]{background:#fff;color:#170b0d}#tools button:disabled{opacity:.35}#tools .ico{padding:0;font-size:22px}#tools #edone{background:var(--red);color:#fff}
+#tools .sw{width:44px;padding:0;display:grid;place-items:center}#tools .sw i{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid #fff}#tools .sw[aria-pressed=true]{background:none}#tools .sw[aria-pressed=true] i{outline:3px solid #fff;outline-offset:2px}#tools .p2 i{background:#111}
+#reader :focus-visible{outline-color:#ff7184}#stage:focus-visible{outline:none}
+#tform{position:absolute;inset:0 0 auto;z-index:3;display:flex;gap:8px;background:#170b0d;padding:calc(8px + env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))}#tform input{flex:1;height:44px;border:0;border-radius:8px;padding:0 12px;background:#fff;color:#111;font-size:17px}
 </style></head><body>
 <div id="app">
 <header><svg viewBox="0 0 400 160" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.6"><path d="M0 60C120 10 220 120 400 40M0 74C120 24 220 134 400 54M0 88C120 38 220 148 400 68M0 102C120 52 220 162 400 82M0 116C120 66 220 176 400 96"/></g><g fill="#fff"><ellipse cx="120" cy="66" rx="10" ry="7" transform="rotate(-20 120 66)"/><path d="M127 63V18h3v45z"/><ellipse cx="222" cy="106" rx="10" ry="7" transform="rotate(-20 222 106)"/><ellipse cx="272" cy="92" rx="10" ry="7" transform="rotate(-20 272 92)"/><path d="M229 103V52l53-14v51h-3V52l-47 12v39z"/><ellipse cx="350" cy="68" rx="10" ry="7" transform="rotate(-20 350 68)"/><path d="M357 65V16c4 14 18 14 14 32-2-10-7-11-11-14v31z"/></g></svg>
@@ -91,12 +101,15 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 <h2>Jouer sans réseau</h2><p id="onhere"></p><div class="row"><button class="sec" id="all">Tout charger sur cet appareil</button></div>
 <h2>Numéros des morceaux</h2><p>Le numéro vient du début du nom du fichier dans Drive. Par exemple, « 48 - Sweet Caroline.pdf » donne le numéro 48. « 48. », « 48_ » et « N°48 » marchent aussi, et « 20-21 - » pour un morceau sur deux numéros.</p><p>Sans numéro, les morceaux sont classés par ordre alphabétique. Après avoir renommé un fichier, touche « Actualiser depuis Drive ».</p>
 <h2>Lecture</h2><div class="row" role="group" aria-label="Affichage de la page"><button class="sec opt" data-fit="1">Page entière</button><button class="sec opt" data-fit="">Pleine largeur</button></div><div class="row" role="group" aria-label="Couleurs"><button class="sec opt" data-night="">Fond blanc</button><button class="sec opt" data-night="1">Fond noir</button></div>
-<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 7</p>
+<h2>Annotations et listes</h2><p>Dans une partition, touche le crayon pour surligner ou écrire. Le PDF dans Drive n’est jamais modifié.</p><div id="gbox"><p id="gstat"></p><div class="row"><button class="sec" id="gsync"></button></div></div><p>Sans synchronisation, tu peux passer tes annotations par un fichier : envoie-le, puis ouvre-le ici sur l’autre appareil.</p><div class="row"><button class="sec" id="aout">Envoyer mes annotations</button><button class="sec" id="ain">Ouvrir un fichier d’annotations</button><input type="file" id="afile" hidden></div>
+<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 8</p>
 </section>
 </main>
 <div id="pick" hidden><div class="w"><span id="pickt"></span><button class="pri" id="pickok">Terminé</button></div></div>
 </div>
-<div id="reader" hidden><div id="bar"><button id="close" aria-label="Fermer la partition">✕</button><b id="rt"></b><span id="rp"></span><button id="fit"></button><button id="night" aria-label="Inverser pour jouer dans le noir">Nuit</button><button id="full" aria-label="Plein écran">⛶</button></div><div id="stage" tabindex="0"><canvas id="cv"></canvas><div id="wait"></div></div></div>
+<div id="reader" hidden><div id="bar"><button id="close" aria-label="Fermer la partition">✕</button><b id="rt"></b><span id="rp"></span><button id="edit" aria-label="Annoter la partition"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" style="display:block" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg></button><button id="fit"></button><button id="night" aria-label="Inverser pour jouer dans le noir">Nuit</button><button id="full" aria-label="Plein écran">⛶</button></div><div id="stage" tabindex="0"><div id="pg"><canvas id="cv"></canvas><svg id="ann" aria-hidden="true"></svg></div><div id="wait"></div></div>
+<form id="tform" hidden><input id="ttxt" aria-label="Texte à écrire sur la partition" placeholder="Écris ici" maxlength="120" autocomplete="off"><button class="pri">OK</button></form>
+<div id="tools" role="toolbar" aria-label="Annotation" hidden><div><button data-tool="h">Surligner</button><button data-tool="p">Stylo</button><button data-tool="t">Texte</button><button data-tool="g">Gomme</button><button id="edone">Terminé</button></div><div><span id="cols" style="display:contents"></span><button id="esize"></button><button class="ico" data-zoom="0.67" aria-label="Dézoomer">−</button><button class="ico" data-zoom="1.5" aria-label="Zoomer">+</button><button class="ico" id="eundo" aria-label="Annuler la dernière action">↶</button></div></div></div>
 <div id="toast" role="status" hidden></div>
 <script src="lib/pdf.min.js"></script>
 <script>
@@ -146,7 +159,7 @@ function levels(){const out=[];for(let p='';;){const l=S.songs.filter(s=>under(s
  if(!kids.length)return out;if(kids.length===1&&l.every(s=>s.dir!==p)){p=kids[0];continue}out.push({p,kids});p=S.dir&&kids.find(k=>under(S.dir,k));if(!p)return out}}
 const where=s=>(S.dir&&s.dir!==S.dir?s.dir.slice(S.dir.length+1):S.dir?'':s.dir).replace(/\n/g,' › ');
 async function sync(){if(syncing||!cfg)return;syncing=true;$('sync').disabled=true;status('Lecture du dossier Drive…');const c=cfg;
- try{const d=await root(c.id),l=await walk(c.id,'',[]);if(c===cfg){S.nom=d.name;await put('nom',d.name);S.songs=[...l];await put('songs',S.songs);S.miss=l.miss;await put('miss',S.miss);if(S.miss.length&&$('set').hidden)toast(S.miss.length+' raccourci(s) illisible(s). Détail dans Paramètres.');await clean();status(total());render()}}
+ try{const d=await root(c.id),l=await walk(c.id,'',[]);if(c===cfg){S.nom=d.name;await put('nom',d.name);S.songs=[...l];await put('songs',S.songs);S.miss=l.miss;await put('miss',S.miss);if(S.miss.length&&$('set').hidden)toast(S.miss.length+' raccourci(s) illisible(s). Détail dans Paramètres.');await clean();status(total());render();renew()}}
  catch(e){if(c===cfg){status((S.songs.length?total()+' · ':'')+why(e));if(!S.songs.length)render(why(e))}}
  syncing=false;$('sync').disabled=false;if(c!==cfg)sync()}
 async function clean(){const live=new Set(S.songs.map(s=>'pdf:'+ver(s)));S.have=new Set;for(const k of await keys())if(String(k).startsWith('pdf:'))live.has(k)?S.have.add(k):await del(k)}
@@ -171,17 +184,17 @@ function render(err){if(!$('setup').hidden)return;
  $('songs').innerHTML=v.map(s=>{const on=p&&p.items.some(i=>find(i)===s);return`<li><button class="song${on?' on':''}" data-id="${esc(s.id)}"${p?` aria-pressed="${!!on}"`:''}>${p?`<span class="ok">${on?'✓':''}</span>`:''}${nums?`<span class="num">${esc(s.n)}</span>`:''}<span class="t">${esc(s.t)}${rows.length&&where(s)?`<small>${esc(where(s))}</small>`:''}</span></button></li>`}).join('');
  $('empty').hidden=!!v.length;$('empty').textContent=S.songs.length?'Aucun morceau ne correspond.':typeof err==='string'?err:'Chargement de ta bibliothèque depuis Google Drive…';
  if(S.tab==='lists')renderLists();if(S.tab==='set')renderSet()}
-function renderSet(){$('fname').textContent=S.nom||'Aucun dossier choisi';const mi=S.miss||[];$('miss').hidden=!mi.length;$('miss').textContent='Raccourcis illisibles : '+mi.join(', ')+'. Demande à leur propriétaire de les partager avec « Tous les utilisateurs disposant du lien ».';const n=S.songs.filter(s=>S.have.has('pdf:'+ver(s))).length;$('onhere').textContent=n+' partition'+(n>1?'s':'')+' sur '+S.songs.length+' déjà sur cet appareil.';for(const b of document.querySelectorAll('.opt'))b.setAttribute('aria-pressed','fit'in b.dataset?R.fit===!!b.dataset.fit:R.night===!!b.dataset.night);$('out').textContent=S.bye?'Confirmer : effacer d’ici partitions et listes':'Déconnecter cet appareil'}
+function renderSet(){$('gbox').hidden=!CLIENT;$('gstat').textContent=!G.on?'Connecte ton compte Google pour retrouver tes annotations et tes listes sur tous tes appareils. L’appli n’a accès qu’à son propre espace de rangement, pas à tes fichiers.':G.need?'Synchronisation en pause : reconnecte ton compte.':G.at?'Synchronisé à '+new Date(G.at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+(G.mail?' avec '+G.mail:'')+'.':'Synchronisation en attente du réseau.';$('gsync').textContent=!G.on?'Synchroniser avec Google':G.need?'Reconnecter':'Arrêter la synchronisation';$('fname').textContent=S.nom||'Aucun dossier choisi';const mi=S.miss||[];$('miss').hidden=!mi.length;$('miss').textContent='Raccourcis illisibles : '+mi.join(', ')+'. Demande à leur propriétaire de les partager avec « Tous les utilisateurs disposant du lien ».';const n=S.songs.filter(s=>S.have.has('pdf:'+ver(s))).length;$('onhere').textContent=n+' partition'+(n>1?'s':'')+' sur '+S.songs.length+' déjà sur cet appareil.';for(const b of document.querySelectorAll('.opt'))b.setAttribute('aria-pressed','fit'in b.dataset?R.fit===!!b.dataset.fit:R.night===!!b.dataset.night);$('out').textContent=S.bye?'Confirmer : effacer d’ici partitions, listes et annotations':'Déconnecter cet appareil'}
 function renderLists(){const l=S.open&&cur(S.open),L=$('lists');
  if(!l){S.open=null;L.innerHTML=`<form class="row" id="newf"><input id="newn" aria-label="Nom de la liste" placeholder="Nom de la sortie" maxlength="80" autocomplete="off"><button class="pri">Créer la liste</button></form>`+(S.lists.length?'<ul>'+S.lists.map(x=>`<li><button class="song" data-list="${esc(x.id)}"><span class="num">${x.items.length}</span><span class="t">${esc(x.name)}</span></button></li>`).join('')+'</ul>':`<p class="msg">Aucune liste pour l’instant. Crée-en une par sortie.</p>`);return}
  L.innerHTML=`<div class="row"><button class="sec" data-a="back">← Listes</button></div><h2>${esc(l.name)}</h2><div class="row">${l.items.length?'<button class="pri" data-a="play">Jouer la liste</button>':''}<button class="sec" data-a="add">Ajouter des morceaux</button><button class="sec" data-a="del">${S.confirm?'Confirmer la suppression':'Supprimer la liste'}</button></div>`+
  (l.items.length?'<ol>'+l.items.map((i,k)=>{const s=find(i);return`<li><button class="song" data-play="${k}"${s?'':' disabled'}><span class="num">${k+1}</span><span class="t">${esc(s?s.t:i.t)}${s?'':'<small>Introuvable dans Drive</small>'}</span></button><button class="ico" data-mv="${k}" data-d="-1" aria-label="Monter"${k?'':' disabled'}>↑</button><button class="ico" data-mv="${k}" data-d="1" aria-label="Descendre"${k<l.items.length-1?'':' disabled'}>↓</button><button class="ico" data-rm="${k}" aria-label="Retirer">✕</button></li>`}).join('')+'</ol>':'<p class="msg">Cette liste est vide. Ajoute des morceaux dans l’ordre où vous les jouez.</p>')}
 /* Listes : gardées sur l'appareil, transmises par le lien « autre appareil » */
-const shown=()=>[...S.all].sort((a,b)=>b.at-a.at);
+const shown=()=>S.all.filter(l=>!l.del).sort((a,b)=>b.at-a.at);
 const keep=()=>put('lists',S.all.map(l=>({...l,items:l.items.map(i=>({...i}))})));
-function save(l){l.u=Date.now();S.lists=shown();keep()}
+function save(l){l.u=Date.now();S.lists=shown();keep();soon()}
 function merge(ls){for(const n of ls){const o=S.all.find(l=>l.id===n.id);if(!o)S.all.push(n);else if(n.u>o.u)Object.assign(o,n)}S.lists=shown();keep()}
-addEventListener('online',()=>sync());
+addEventListener('online',()=>{sync();soon()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon()});
 $('tab-lib').onclick=()=>{S.tab='lib';render()};
 $('tab-set').onclick=()=>{S.tab='set';S.pick=null;S.bye=false;render()};
 $('tab-lists').onclick=()=>{S.tab='lists';S.pick=null;S.open=null;S.confirm=false;render()};
@@ -194,7 +207,7 @@ $('pickok').onclick=()=>{S.open=S.pick;S.pick=null;S.tab='lists';S.q=$('q').valu
 $('lists').onsubmit=e=>{e.preventDefault();const n=$('newn').value.trim();if(!n)return;const l={id:crypto.randomUUID(),name:n,items:[],at:Date.now()};S.all.push(l);save(l);S.pick=l.id;S.tab='lib';render()};
 $('lists').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,l=cur(S.open);
  if(d.list){S.open=d.list;S.confirm=false}else if(d.a==='back')S.open=null;else if(d.a==='add'){S.pick=l.id;S.tab='lib'}
- else if(d.a==='del'){if(!S.confirm)S.confirm=true;else{S.confirm=false;S.open=null;S.all=S.all.filter(x=>x!==l);S.lists=shown();keep()}}
+ else if(d.a==='del'){if(!S.confirm)S.confirm=true;else{S.confirm=false;S.open=null;l.del=true;l.items=[];save(l)}}
  else if(d.a==='play'||d.play){const a=l.items.map(find),k=+(d.play||0),ok=a.filter(Boolean);if(ok.length)read(ok,Math.max(0,ok.indexOf(a[k])));return}
  else if(d.mv){const k=+d.mv,j=k+ +d.d;[l.items[k],l.items[j]]=[l.items[j],l.items[k]];save(l)}
  else if(d.rm){l.items.splice(+d.rm,1);save(l)}else return;
@@ -209,29 +222,115 @@ async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('reader').hidden)wake()});
 function read(set,k){R.set=set;$('reader').hidden=false;history.pushState({r:1},'');wake();if($('full').hidden===false&&!matchMedia('(display-mode:fullscreen)').matches)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});$('stage').focus();openSong(k,1)}
 function wait(m,retry){$('wait').hidden=!m;$('wait').textContent=m||'';if(retry){const b=document.createElement('button');b.className='pri';b.textContent='Réessayer';b.onclick=ev=>{ev.stopPropagation();openSong(R.k,1)};$('wait').append(b)}}
-async function openSong(k,p){const run=++R.run,s=R.set[k];bar(true,3000);R.k=k;R.doc?.destroy();R.doc=null;R.box={};$('cv').width=$('cv').height=0;$('rt').textContent=(R.set.length>1?(k+1)+'/'+R.set.length+' · ':'')+s.t;$('rp').textContent='';wait('Chargement…');
- try{const u=await pdf(s);const d=await pdfjsLib.getDocument({data:u.slice(),isEvalSupported:false}).promise;if(run!==R.run)return d.destroy();R.doc=d;R.p=p<0?d.numPages:1;await draw(p<0);const n=R.set[k+1];if(n)pdf(n).catch(()=>{})}
+async function openSong(k,p){const run=++R.run,s=R.set[k];bar(true,3000);R.k=k;R.doc?.destroy();R.doc=null;R.box={};$('pg').hidden=true;E.undo=[];R.ann={p:{}};$('rt').textContent=(R.set.length>1?(k+1)+'/'+R.set.length+' · ':'')+s.t;$('rp').textContent='';wait('Chargement…');
+ try{const[u,an]=await Promise.all([pdf(s),get('ann:'+s.id)]);if(run!==R.run)return;R.ann=an||{p:{}};const d=await pdfjsLib.getDocument({data:u.slice(),isEvalSupported:false}).promise;if(run!==R.run)return d.destroy();R.doc=d;R.p=p<0?d.numPages:1;await draw(p<0);const n=R.set[k+1];if(n)pdf(n).catch(()=>{})}
  catch(e){if(run===R.run)wait(e?.code==='offline'?'Cette partition n’est pas encore sur cet appareil et Drive est injoignable.':e?.code==='format'?'Drive n’a pas renvoyé un PDF lisible.':why(e),true)}}
 /* Cherche la zone encrée pour supprimer les marges blanches */
-async function crop(pg,p){if(R.box[p])return R.box[p];const v=pg.getViewport({scale:1}),k=500/Math.max(v.width,v.height),w=pg.getViewport({scale:k}),c=document.createElement('canvas');c.width=Math.ceil(w.width);c.height=Math.ceil(w.height);const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:w}).promise;
+async function crop(pg,p){const B=R.box,run=R.run;if(B[p])return B[p];const v=pg.getViewport({scale:1}),k=500/Math.max(v.width,v.height),w=pg.getViewport({scale:k}),c=document.createElement('canvas');c.width=Math.ceil(w.width);c.height=Math.ceil(w.height);const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:w}).promise.catch(e=>{if(run===R.run)throw e});
  const d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=0,f=0;for(let i=0,y=0;y<c.height;y++)for(let X=0;X<c.width;X++,i+=4)if(d[i]+d[i+1]+d[i+2]<600){if(X<a)a=X;if(X>e)e=X;if(y<b)b=y;if(y>f)f=y}
- if(e<=a||f<=b)return R.box[p]={x:0,y:0,w:v.width,h:v.height};const m=5;a=Math.max(0,a-m);b=Math.max(0,b-m);e=Math.min(c.width,e+m);f=Math.min(c.height,f+m);return R.box[p]={x:a/k,y:b/k,w:(e-a)/k,h:(f-b)/k}}
-async function draw(end){const doc=R.doc,run=R.run,p=R.p,id=R.id=(R.id||0)+1;if(!doc)return;const pg=await doc.getPage(p),b=await crop(pg,p),st=$('stage');if(run!==R.run||id!==R.id)return;
- st.className=(R.fit?'fit':'')+(R.night?' night':'');const W=st.clientWidth,H=st.clientHeight,z=R.fit?Math.min(W/b.w,H/b.h):W/b.w,dpr=Math.min(devicePixelRatio||1,3,Math.sqrt(12e6/(b.w*b.h*z*z))),c=document.createElement('canvas');
+ if(e<=a||f<=b)return B[p]={x:0,y:0,w:v.width,h:v.height};const m=5;a=Math.max(0,a-m);b=Math.max(0,b-m);e=Math.min(c.width,e+m);f=Math.min(c.height,f+m);return B[p]={x:a/k,y:b/k,w:(e-a)/k,h:(f-b)/k}}
+async function draw(end,keep){const doc=R.doc,run=R.run,p=R.p,id=R.id=(R.id||0)+1;if(!doc)return;const pg=await doc.getPage(p),b=await crop(pg,p),st=$('stage');if(run!==R.run||id!==R.id)return;
+ st.className=(R.fit?'fit':'')+(R.night?' night':'')+(R.edit?' edit':'');const W=st.clientWidth,H=st.clientHeight,z=(R.fit?Math.min(W/b.w,H/b.h):W/b.w)*(R.edit?E.z:1),dpr=Math.min(devicePixelRatio||1,3,Math.sqrt(12e6/(b.w*b.h*z*z))),c=document.createElement('canvas');
  c.width=Math.round(b.w*z*dpr);c.height=Math.round(b.h*z*dpr);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
- await pg.render({canvasContext:x,viewport:pg.getViewport({scale:z*dpr,offsetX:-b.x*z*dpr,offsetY:-b.y*z*dpr})}).promise;if(run!==R.run||id!==R.id)return;
- c.style.width=b.w*z+'px';c.style.height=b.h*z+'px';c.id='cv';$('cv').replaceWith(c);st.scrollTop=end?st.scrollHeight:0;wait('');$('rp').textContent='p. '+p+'/'+doc.numPages;$('fit').textContent=R.fit?'Largeur':'Page';$('fit').setAttribute('aria-label',R.fit?'Agrandir à la largeur':'Afficher la page entière')}
+ await pg.render({canvasContext:x,viewport:pg.getViewport({scale:z*dpr,offsetX:-b.x*z*dpr,offsetY:-b.y*z*dpr})}).promise.catch(e=>{if(run===R.run)throw e});if(run!==R.run||id!==R.id)return;
+ c.id='cv';$('cv').replaceWith(c);const g=$('pg');g.hidden=false;g.style.width=b.w*z+'px';g.style.height=b.h*z+'px';const v=pg.getViewport({scale:1});R.b=b;R.u=Math.max(v.width,v.height)/842;$('ann').setAttribute('viewBox',[b.x,b.y,b.w,b.h].join(' '));paint();if(!keep)st.scrollTop=end?st.scrollHeight:0;wait('');$('rp').textContent='p. '+p+'/'+doc.numPages;$('fit').textContent=R.fit?'Largeur':'Page';$('fit').setAttribute('aria-label',R.fit?'Agrandir à la largeur':'Afficher la page entière')}
 function go(d){const st=$('stage');if(!R.doc){const k=R.k+d;if($('wait').querySelector('button')&&R.set[k])openSong(k,1);return}
  const max=st.scrollHeight-st.clientHeight;if(!R.fit&&(d>0?st.scrollTop<max-4:st.scrollTop>4)){st.scrollTop+=d*st.clientHeight*.82;return}
  const p=R.p+d;if(p>=1&&p<=R.doc.numPages){R.p=p;draw(d<0)}else if(R.set[R.k+d])openSong(R.k+d,d)}
 function shut(){if(history.state?.r)history.back();else close_()}
 addEventListener('popstate',()=>{if(!$('reader').hidden)close_()});
-function close_(){R.run++;R.doc?.destroy();R.doc=null;$('reader').hidden=true;lock?.release().catch(()=>{});lock=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(!syncing&&!loadingAll&&S.songs.length)status(total())}
-$('close').onclick=shut;$('stage').onclick=e=>{const r=$('stage').getBoundingClientRect();const x=(e.clientX-r.left)/r.width;x<.3?go(-1):x>.55?go(1):bar($('bar').hidden,6000)};
+function close_(){if(R.edit)edit(false);R.run++;R.doc?.destroy();R.doc=null;$('reader').hidden=true;lock?.release().catch(()=>{});lock=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(!syncing&&!loadingAll&&S.songs.length)status(total())}
+$('close').onclick=shut;$('stage').onclick=e=>{if(R.edit){if(E.txt)$('ttxt').focus();return}const r=$('stage').getBoundingClientRect();const x=(e.clientX-r.left)/r.width;x<.3?go(-1):x>.55?go(1):bar($('bar').hidden,6000)};
 $('fit').onclick=()=>{R.fit=!R.fit;pref();draw()};$('night').onclick=()=>{R.night=!R.night;pref();draw()};
 $('full').hidden=!document.fullscreenEnabled;$('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>toast('Plein écran refusé par cet appareil.'))};
-addEventListener('keydown',e=>{if($('reader').hidden)return;const d={ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(e.key==='Escape')shut();else if(d&&!(e.key===' '&&e.target.closest('#bar'))){e.preventDefault();go(d)}});
-let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('reader').hidden)draw()},120)});ro.observe($('stage'));
+addEventListener('keydown',e=>{if($('reader').hidden)return;if(R.edit){if(e.key==='Escape')E.txt?closeText(false):edit(false);else if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!E.txt){e.preventDefault();undo()}return}const d={ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(e.key==='Escape')shut();else if(d&&!(e.key===' '&&e.target.closest('#bar'))){e.preventDefault();go(d)}});
+let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('reader').hidden)draw(false,R.edit)},120)});ro.observe($('stage'));
+
+/* Annotations : posées par-dessus la page, en coordonnées du PDF. Le fichier Drive n'est jamais modifié.
+   ann:<id> = {p:{page:{u:date,i:[éléments]}}} ; élément = trait {k:'h'|'p',c,w,d:[x,y…]} ou texte {k:'t',c,s,x,y,t} */
+const E={tool:'h',col:{h:0,p:0},size:1,z:1,undo:[],pts:new Map(),cur:null,pin:null,txt:null};
+const NAMES={h:['Jaune','Vert','Rose'],p:['Rouge','Bleu','Noir']},SIZES=[['Fin',.6],['Moyen',1],['Large',1.8]];
+const items=()=>R.ann.p[R.p]?.i||[],kind=t=>t==='h'?'h':'p';
+const trace=d=>{if(d.length<4)return`M${d[0]} ${d[1]}l.01 0`;let o=`M${d[0]} ${d[1]}`;for(let i=2;i<d.length-2;i+=2)o+=`Q${d[i]} ${d[i+1]} ${(d[i]+d[i+2])/2} ${(d[i+1]+d[i+3])/2}`;return o+`L${d.at(-2)} ${d.at(-1)}`};
+function paint(list=items()){const el=a=>a.k==='t'?`<text class="p${+a.c}" data-i="${list.indexOf(a)}" x="${+a.x}" y="${+a.y}" font-size="${+a.s}" stroke-width="${a.s*.22}">${esc(a.t)}</text>`:`<path class="${a.k==='h'?'h h':'p'}${+a.c}" d="${trace(a.d.map(Number))}" stroke-width="${+a.w}"/>`;
+ $('ann').innerHTML=list.filter(a=>a.k==='h').map(el).join('')+list.filter(a=>a.k!=='h').map(el).join('');$('eundo').disabled=!E.undo.length}
+function commit(p,l){R.ann.p[p]={u:Date.now(),i:l};put('ann:'+R.set[R.k].id,R.ann).then(ok=>{if(!ok)toast('Annotation non enregistrée : cet appareil refuse le stockage.')});paint()}
+function change(l){if(!E.kept){E.kept=true;navigator.storage?.persist?.()}E.undo.push([R.p,items()]);commit(R.p,l)}
+function undo(){const u=E.undo.pop();if(!u)return;const turn=u[0]!==R.p;R.p=u[0];commit(...u);if(turn)draw(false,true)}
+function edit(on){if(on&&!R.doc)return;if(!on)closeText(true);R.edit=on;E.z=1;E.pts.clear();E.cur=E.pin=null;$('tools').hidden=!on;bar(!on,3000);tools();$('stage').focus();draw();if(!on)soon()}
+function tools(){for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',b.dataset.tool===E.tool);const k=kind(E.tool);$('cols').innerHTML=E.tool==='g'?'':NAMES[k].map((n,i)=>`<button class="sw ${k+i}" data-col="${i}" aria-label="${n}" aria-pressed="${E.col[k]===i}"><i></i></button>`).join('');$('esize').hidden=E.tool==='g';$('esize').textContent=SIZES[E.size][0];$('esize').setAttribute('aria-label','Taille : '+SIZES[E.size][0]);$('eundo').disabled=!E.undo.length}
+$('edit').onclick=()=>edit(true);
+$('tools').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;closeText(true);if(b.id==='edone')return edit(false);if(b.id==='eundo')return undo();if(b.id==='esize')E.size=(E.size+1)%3;else if(d.tool)E.tool=d.tool;else if(d.col)E.col[kind(E.tool)]=+d.col;
+ else if(d.zoom){const q=$('stage').getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;zoom(E.z*d.zoom,...frac(x,y),x,y);draw(false,true)}tools()};
+/* Zoom : garde sous (x,y) le point de la page situé à la fraction (fx,fy) */
+const frac=(x,y)=>{const q=$('pg').getBoundingClientRect();return[(x-q.left)/q.width,(y-q.top)/q.height]};
+function zoom(z,fx,fy,x,y){z=Math.min(6,Math.max(1,z));const g=$('pg'),st=$('stage'),k=z/E.z;E.z=z;g.style.width=parseFloat(g.style.width)*k+'px';g.style.height=parseFloat(g.style.height)*k+'px';const q=g.getBoundingClientRect();st.scrollLeft+=q.left+fx*q.width-x;st.scrollTop+=q.top+fy*q.height-y}
+const at=e=>{const[x,y]=frac(e.clientX,e.clientY);return[+(R.b.x+x*R.b.w).toFixed(1),+(R.b.y+y*R.b.h).toFixed(1)]};
+const perPx=()=>R.b.w/$('pg').getBoundingClientRect().width;
+function box(i){const t=$('ann').querySelector(`[data-i="${i}"]`);return t?.getBBox()}
+function hit(a,i,x,y,m){if(a.k==='t'){const b=box(i);return b&&x>b.x-m&&x<b.x+b.width+m&&y>b.y-m&&y<b.y+b.height+m}
+ const d=a.d,l=a.w/2+m;for(let j=0;j<d.length;j+=2){const X=d[j],Y=d[j+1],U=(d[j+2]??X)-X,V=(d[j+3]??Y)-Y,t=Math.max(0,Math.min(1,((x-X)*U+(y-Y)*V)/(U*U+V*V||1)));if(Math.hypot(x-X-t*U,y-Y-t*V)<=l)return true}return false}
+function rub(x,y){const c=E.cur,m=8*perPx(),l=c.list.filter(a=>!hit(a,c.list.indexOf(a),x,y,m));if(l.length!==c.list.length){c.list=l;paint(l)}}
+const two=()=>{const[a,b]=[...E.pts.values()];return[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1]};
+const stg=$('stage');
+stg.addEventListener('pointerdown',e=>{if(!R.edit||!R.doc||$('pg').hidden||e.button)return;if(E.txt){closeText(true);return}if(E.cur?.pen&&e.pointerType==='touch')return;
+ E.pts.set(e.pointerId,e);try{stg.setPointerCapture(e.pointerId)}catch{}
+ if(E.pts.size===2){E.cur=null;paint();const[x,y,d]=two();E.pin={d,z:E.z,f:frac(x,y)};return}if(E.pts.size>2)return;
+ const[x,y]=at(e),k=E.tool,c=E.cur={id:e.pointerId,k,x,y,sx:e.clientX,sy:e.clientY,pen:e.pointerType==='pen'},s=SIZES[E.size][1]*R.u;
+ if(k==='g'){c.list=items();rub(x,y)}else if(k==='t'){const l=items();c.i=l.findLastIndex((a,i)=>a.k==='t'&&hit(a,i,x,y,6*perPx()))}
+ else{c.a={k,c:E.col[k],w:+((k==='h'?14:1.8)*s).toFixed(2),d:[x,y]};c.el=document.createElementNS('http://www.w3.org/2000/svg','path');c.el.setAttribute('class',(k==='h'?'h h':'p')+c.a.c);c.el.setAttribute('stroke-width',c.a.w);c.el.setAttribute('d',trace(c.a.d));$('ann').append(c.el)}});
+stg.addEventListener('pointermove',e=>{if(!E.pts.has(e.pointerId))return;E.pts.set(e.pointerId,e);if(E.pin){if(E.pts.size<2)return;const[x,y,d]=two();zoom(E.pin.z*d/E.pin.d,...E.pin.f,x,y);return}
+ const c=E.cur;if(!c||c.id!==e.pointerId)return;const ev=e.getCoalescedEvents?.()||[];
+ for(const q of ev.length?ev:[e]){const[x,y]=at(q);if(c.k==='g')rub(x,y);else if(c.k==='t'){if(c.i<0||!c.moved&&Math.hypot(q.clientX-c.sx,q.clientY-c.sy)<6)continue;c.moved=true;const a=items()[c.i],t=$('ann').querySelector(`[data-i="${c.i}"]`);c.nx=+(a.x+x-c.x).toFixed(1);c.ny=+(a.y+y-c.y).toFixed(1);t.setAttribute('x',c.nx);t.setAttribute('y',c.ny)}
+  else{const d=c.a.d;if(Math.hypot(x-d.at(-2),y-d.at(-1))>=Math.max(.5*R.u,1.5*perPx()))d.push(x,y)}}
+ if(c.a)c.el.setAttribute('d',trace(c.a.d))});
+const lift=(e,ok)=>{if(!E.pts.delete(e.pointerId))return;if(E.pin){if(E.pts.size<2){E.pin=null;draw(false,true)}return}const c=E.cur;if(!c||c.id!==e.pointerId)return;E.cur=null;if(!ok)return paint();
+ if(c.a)change([...items(),c.a]);else if(c.k==='g'){if(c.list.length!==items().length)change(c.list)}
+ else if(c.moved)change(items().map((a,i)=>i===c.i?{...a,x:c.nx,y:c.ny}:a));else if(c.i>=0||Math.hypot(e.clientX-c.sx,e.clientY-c.sy)<12)openText({i:c.i,x:c.x,y:c.y})};
+stg.addEventListener('mousedown',e=>{if(R.edit)e.preventDefault()});
+stg.addEventListener('pointerup',e=>lift(e,true));stg.addEventListener('pointercancel',e=>lift(e,false));
+/* Texte : on touche l'endroit, on tape, OK. Toucher un texte le modifie, le vider l'efface. */
+function openText(t){E.txt=t;$('ttxt').value=t.i>=0?items()[t.i].t:'';$('tform').hidden=false;$('ttxt').focus()}
+function closeText(ok){const t=E.txt;if(!t)return;E.txt=null;$('tform').hidden=true;$('ttxt').blur();if(!ok)return;const v=$('ttxt').value.trim(),l=items(),s=+(15*SIZES[E.size][1]*R.u).toFixed(1);
+ if(t.i>=0){if(v!==l[t.i].t)change(v?l.map((a,i)=>i===t.i?{...a,t:v}:a):l.filter((a,i)=>i!==t.i))}else if(v)change([...l,{k:'t',c:E.col.p,s,x:t.x,y:+(t.y+s*.35).toFixed(1),t:v}])}
+$('tform').onsubmit=e=>{e.preventDefault();closeText(true)};
+const allAnn=async()=>{const o={};for(const k of await keys())if(String(k).startsWith('ann:'))o[k.slice(4)]=await get(k);return o};
+/* Fusion : pour chaque page, la version la plus récente gagne */
+async function mergeAnn(ann){let n=0,ok=true;const now=!$('reader').hidden&&R.set[R.k]?.id;for(const[id,s]of Object.entries(ann||{})){if(!/^[\w-]{2,}$/.test(id))continue;const live=id===now&&R.doc,m=live?R.ann:await get('ann:'+id)||{p:{}};let ch=false;
+  for(const[p,g]of Object.entries(s?.p||{}))if(/^\d+$/.test(p)&&g?.u>(m.p[p]?.u||0)&&Array.isArray(g.i)&&!(live&&R.edit&&+p===R.p)){m.p[p]={u:+g.u,i:g.i.map(okItem).filter(Boolean)};ch=true}
+  if(ch){n++;ok=await put('ann:'+id,m)&&ok;if(live&&!R.edit)paint()}}return{n,ok}}
+/* Synchronisation : un seul fichier dans l'espace réservé à l'appli sur le Drive de l'utilisateur (portée drive.appdata, sans accès à ses fichiers) */
+const CLIENT='',G={on:false,need:false,tok:null,at:0,mail:'',busy:false,again:false},gsave=()=>put('google',{on:G.on,need:G.need,tok:G.tok,mail:G.mail,ask:G.ask});
+const fresh=()=>G.tok&&G.tok.exp>Date.now()+6e4;let gt;
+function soon(){if(!G.on)return;clearTimeout(gt);gt=setTimeout(cloud,1500)}
+async function login(silent){G.ask={s:crypto.randomUUID(),silent:!!silent,t:Date.now()};await gsave();location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:CLIENT,redirect_uri:location.origin+location.pathname,response_type:'token',scope:'https://www.googleapis.com/auth/drive.appdata',state:G.ask.s,...(silent?{prompt:'none'}:{}),...(G.mail?{login_hint:G.mail}:{})}))}
+/* Retour de Google : le jeton est dans l'adresse, on la nettoie aussitôt */
+async function back(){Object.assign(G,await get('google')||{});const q=new URLSearchParams(location.hash.slice(1));if(!q.has('state'))return;history.replaceState(null,'',location.pathname);const a=G.ask;G.ask=null;if(!a||q.get('state')!==a.s)return gsave();
+ if(q.get('access_token')){G.on=true;G.need=false;G.tok={v:q.get('access_token'),exp:Date.now()+(+q.get('expires_in')||3600)*1000};if(!a.silent)S.hello=true}else if(a.silent)G.need=true;else S.hello=q.get('error')==='access_denied'?'Connexion annulée.':'Google a refusé la connexion.';await gsave()}
+async function gapi(path,q,o={}){let a;try{a=await fetch('https://www.googleapis.com/'+path+'?'+new URLSearchParams(q),{...o,signal:AbortSignal.timeout(60000),headers:{Authorization:'Bearer '+G.tok.v,...o.headers}})}catch{throw{code:'offline'}}if(a.status===401){G.tok=null;await gsave()}if(!a.ok)throw{code:a.status};return a.json()}
+async function cloud(){if(!G.on||!fresh())return;if(G.busy){G.again=true;return}G.busy=true;
+ try{const{files}=await gapi('drive/v3/files',{spaces:'appDataFolder',q:"name = 'mes-partitions.json' and trashed = false",orderBy:'createdTime',fields:'files(id)'}),seen=[];
+  for(const f of files){const o=await gapi('drive/v3/files/'+f.id,{alt:'media'});seen.push(o);await mergeAnn(o.ann);if(Array.isArray(o.lists)&&o.lists.length)merge(o.lists.map(l=>({id:String(l.id),name:String(l.name),at:+l.at||0,u:+l.u||0,...(l.del?{del:true}:{}),items:(l.items||[]).map(i=>({id:String(i.id),t:String(i.t)}))})))}
+  const ann=await allAnn(),o=seen[0],diff=!o||seen.length>1||Object.entries(ann).some(([id,s])=>Object.entries(s.p).some(([p,g])=>g.u>(o.ann?.[id]?.p?.[p]?.u||0)))||S.all.some(l=>(l.u||0)>(o.lists?.find(x=>x.id===l.id)?.u??-1));
+  if(diff){const body=JSON.stringify({app:'mes-partitions',v:1,ann,lists:S.all});if(files[0])await gapi('upload/drive/v3/files/'+files[0].id,{uploadType:'media',fields:'id'},{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+   else{const b='----partitions'+crypto.randomUUID();await gapi('upload/drive/v3/files',{uploadType:'multipart',fields:'id'},{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:'mes-partitions.json',parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`})}}
+  if(!G.mail){G.mail=(await gapi('drive/v3/about',{fields:'user(emailAddress)'}).catch(()=>null))?.user?.emailAddress||'';await gsave()}
+  G.at=Date.now();if(S.hello){toast('Synchronisation activée.');S.hello=null}if($('reader').hidden&&S.tab!=='lib'&&document.activeElement?.id!=='newn')render()}
+ catch(e){if(S.hello){toast(e?.code==='offline'?'Google injoignable. La synchronisation reprendra avec le réseau.':'La synchronisation a échoué (code '+e?.code+').');S.hello=null}}
+ G.busy=false;if(G.again){G.again=false;soon()}}
+/* Le jeton dure une heure. On le renouvelle sans rien demander, seulement quand Drive vient de répondre et que personne n'utilise l'appli. */
+function renew(){if(!CLIENT||!G.on||G.need)return;if(fresh())return cloud();if($('reader').hidden&&S.tab==='lib'&&!S.pick&&!$('q').value&&document.activeElement?.id!=='q'&&!document.hidden&&Date.now()-S.t0<15000)login(true)}
+$('gsync').onclick=async()=>{if(G.on&&!G.need){Object.assign(G,{on:false,tok:null,mail:'',at:0});await gsave();renderSet();toast('Synchronisation arrêtée. Rien n’est effacé.')}else login(false)};
+/* Transfert vers un autre appareil par fichier */
+const okItem=a=>{const n=v=>Number.isFinite(v),c=[0,1,2].includes(a?.c);if(!c)return null;if(a.k==='t')return n(a.x)&&n(a.y)&&n(a.s)&&typeof a.t==='string'?{k:'t',c:a.c,s:a.s,x:a.x,y:a.y,t:a.t.slice(0,120)}:null;return(a.k==='h'||a.k==='p')&&n(a.w)&&Array.isArray(a.d)&&a.d.length>1&&a.d.length%2===0&&a.d.every(n)?{k:a.k,c:a.c,w:a.w,d:a.d}:null};
+$('aout').onclick=async()=>{const ann=await allAnn();const n=Object.keys(ann).length;if(!n)return toast('Aucune annotation sur cet appareil.');
+ const f=new File([JSON.stringify({app:'mes-partitions',v:1,ann})],'mes-annotations.txt',{type:'text/plain'});
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);toast('Fichier « mes-annotations.txt » enregistré.')};
+$('ain').onclick=()=>$('afile').click();
+$('afile').onchange=async()=>{const f=$('afile').files[0];$('afile').value='';if(!f)return;let o;try{o=JSON.parse(await f.text());if(o.app!=='mes-partitions'||typeof o.ann!=='object')throw 0}catch{return toast('Ce n’est pas un fichier d’annotations de cette appli.')}
+ const{n,ok}=await mergeAnn(o.ann);if(n)soon();
+ toast(!ok?'Enregistrement refusé par cet appareil.':n?'Annotations reprises pour '+n+' morceau'+(n>1?'x.':'.'):'Tout était déjà à jour sur cet appareil.')};
 
 $('chg').onclick=()=>{$('surl').value='';$('serr').textContent='';$('sno').hidden=false;setup(true)};$('sno').onclick=()=>{setup(false);status(total());render()};
 $('set').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.classList.contains('opt')){if('fit'in b.dataset)R.fit=!!b.dataset.fit;else R.night=!!b.dataset.night;pref();renderSet()}
@@ -240,7 +339,7 @@ $('set').onclick=async e=>{const b=e.target.closest('button');if(!b)return;if(b.
 /* Démarrage */
 const b64=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const un64=t=>{try{return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))))}catch{return null}};
-const pack=()=>b64([cfg.id,S.all.map(l=>[l.id,l.name,l.at,l.u,l.items.map(i=>[i.id,i.t])])]);
+const pack=()=>b64([cfg.id,shown().map(l=>[l.id,l.name,l.at,l.u,l.items.map(i=>[i.id,i.t])])]);
 /* Accepte un lien de dossier Drive ou un lien de l'appli */
 function parse(t){t=t.trim();const h=t.match(/#c=([\w-]+)$/);if(h){const o=un64(h[1]);try{if(!/^[\w-]{10,}$/.test(o[0]))return null;return{id:o[0],lists:o[1].map(l=>({id:String(l[0]),name:String(l[1]),at:+l[2]||0,u:+l[3]||0,items:l[4].map(i=>({id:String(i[0]),t:String(i[1])}))}))}}catch{return null}}
  const m=t.match(/^https:\/\/drive\.google\.com\/.*(?:folders\/|[?&]id=)([\w-]{10,})/);return m?{id:m[1]}:null}
@@ -252,7 +351,7 @@ async function link(c){$('serr').textContent='';if(!c){$('serr').textContent='Ce
  $('sgo').disabled=false;$('sgo').textContent='Afficher mes partitions'}
 $('setup').onsubmit=e=>{e.preventDefault();link(parse($('surl').value))};
 $('share').onclick=async()=>{const u=location.href.split('#')[0]+'#c='+pack();try{await navigator.clipboard.writeText(u);toast('Lien copié. Ouvre-le sur ton autre appareil.')}catch{toast('Copie refusée par le navigateur.')}};
-(async()=>{Object.assign(R,await get('pref')||{});cfg=await get('cfg')||null;if(!cfg?.id)cfg=null;const c=location.hash?parse(location.hash):null;
+(async()=>{S.t0=Date.now();Object.assign(R,await get('pref')||{});await back();if(typeof S.hello==='string'){toast(S.hello);S.hello=null}cfg=await get('cfg')||null;if(!cfg?.id)cfg=null;const c=location.hash?parse(location.hash):null;
  S.nom=await get('nom');S.miss=await get('miss')||[];S.songs=await get('songs')||[];S.all=await get('lists')||[];S.lists=shown();await clean();
  if(cfg&&!c){setup(false);status(total());render();sync()}else{setup(true);if(c){$('surl').value=location.href;await link(c)}}
  if(c&&cfg)history.replaceState(null,'',location.pathname);

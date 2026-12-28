@@ -1,5 +1,5 @@
 /* Garde l'appli sur l'appareil. Changer V à chaque mise à jour du code, avec le numéro affiché dans Paramètres. */
-const V='partitions-7';
+const V='partitions-8';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','lib/pdf.min.js','lib/pdf.worker.min.js','fonts/barlow-latin-400-normal.woff2','fonts/barlow-latin-600-normal.woff2','fonts/barlow-condensed-latin-700-normal.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 /* Les versions 1 à 3 ne savaient pas se recharger seules : on recharge leurs pages ici. */
