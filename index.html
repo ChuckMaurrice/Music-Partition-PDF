@@ -102,7 +102,7 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 <h2>Numéros des morceaux</h2><p>Le numéro vient du début du nom du fichier dans Drive. Par exemple, « 48 - Sweet Caroline.pdf » donne le numéro 48. « 48. », « 48_ » et « N°48 » marchent aussi, et « 20-21 - » pour un morceau sur deux numéros.</p><p>Sans numéro, les morceaux sont classés par ordre alphabétique. Après avoir renommé un fichier, touche « Actualiser depuis Drive ».</p>
 <h2>Lecture</h2><div class="row" role="group" aria-label="Affichage de la page"><button class="sec opt" data-fit="1">Page entière</button><button class="sec opt" data-fit="">Pleine largeur</button></div><div class="row" role="group" aria-label="Couleurs"><button class="sec opt" data-night="">Fond blanc</button><button class="sec opt" data-night="1">Fond noir</button></div>
 <h2>Annotations et listes</h2><p>Dans une partition, touche le crayon pour surligner ou écrire. Le PDF dans Drive n’est jamais modifié.</p><div id="gbox"><p id="gstat"></p><div class="row"><button class="sec" id="gsync"></button></div></div><p>Sans synchronisation, tu peux passer tes annotations par un fichier : envoie-le, puis ouvre-le ici sur l’autre appareil.</p><div class="row"><button class="sec" id="aout">Envoyer mes annotations</button><button class="sec" id="ain">Ouvrir un fichier d’annotations</button><input type="file" id="afile" hidden></div>
-<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 9 · <a href="confidentialite.html">Confidentialité</a></p>
+<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 10 · <a href="confidentialite.html">Confidentialité</a></p>
 </section>
 </main>
 <div id="pick" hidden><div class="w"><span id="pickt"></span><button class="pri" id="pickok">Terminé</button></div></div>
@@ -159,7 +159,7 @@ function levels(){const out=[];for(let p='';;){const l=S.songs.filter(s=>under(s
  if(!kids.length)return out;if(kids.length===1&&l.every(s=>s.dir!==p)){p=kids[0];continue}out.push({p,kids});p=S.dir&&kids.find(k=>under(S.dir,k));if(!p)return out}}
 const where=s=>(S.dir&&s.dir!==S.dir?s.dir.slice(S.dir.length+1):S.dir?'':s.dir).replace(/\n/g,' › ');
 async function sync(){if(syncing||!cfg)return;syncing=true;$('sync').disabled=true;status('Lecture du dossier Drive…');const c=cfg;
- try{const d=await root(c.id),l=await walk(c.id,'',[]);if(c===cfg){S.nom=d.name;await put('nom',d.name);S.songs=[...l];await put('songs',S.songs);S.miss=l.miss;await put('miss',S.miss);if(S.miss.length&&$('set').hidden)toast(S.miss.length+' raccourci(s) illisible(s). Détail dans Paramètres.');await clean();status(total());render();renew()}}
+ try{const d=await root(c.id),l=await walk(c.id,'',[]);if(c===cfg){S.seen=Date.now();S.nom=d.name;await put('nom',d.name);S.songs=[...l];await put('songs',S.songs);S.miss=l.miss;await put('miss',S.miss);if(S.miss.length&&$('set').hidden)toast(S.miss.length+' raccourci(s) illisible(s). Détail dans Paramètres.');await clean();status(total());render();renew()}}
  catch(e){if(c===cfg){status((S.songs.length?total()+' · ':'')+why(e));if(!S.songs.length)render(why(e))}}
  syncing=false;$('sync').disabled=false;if(c!==cfg)sync()}
 async function clean(){const live=new Set(S.songs.map(s=>'pdf:'+ver(s)));S.have=new Set;for(const k of await keys())if(String(k).startsWith('pdf:'))live.has(k)?S.have.add(k):await del(k)}
@@ -194,7 +194,7 @@ const shown=()=>S.all.filter(l=>!l.del).sort((a,b)=>b.at-a.at);
 const keep=()=>put('lists',S.all.map(l=>({...l,items:l.items.map(i=>({...i}))})));
 function save(l){l.u=Date.now();S.lists=shown();keep();soon()}
 function merge(ls){for(const n of ls){const o=S.all.find(l=>l.id===n.id);if(!o)S.all.push(n);else if(n.u>o.u)Object.assign(o,n)}S.lists=shown();keep()}
-addEventListener('online',()=>{sync();soon()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon()});
+addEventListener('online',()=>{sync();soon()});document.addEventListener('visibilitychange',()=>{if(document.hidden)return;soon();if($('reader').hidden&&Date.now()-(S.seen||0)>3e5)sync()});
 $('tab-lib').onclick=()=>{S.tab='lib';render()};
 $('tab-set').onclick=()=>{S.tab='set';S.pick=null;S.bye=false;render()};
 $('tab-lists').onclick=()=>{S.tab='lists';S.pick=null;S.open=null;S.confirm=false;render()};
@@ -224,7 +224,7 @@ function read(set,k){R.set=set;$('reader').hidden=false;history.pushState({r:1},
 function wait(m,retry){$('wait').hidden=!m;$('wait').textContent=m||'';if(retry){const b=document.createElement('button');b.className='pri';b.textContent='Réessayer';b.onclick=ev=>{ev.stopPropagation();openSong(R.k,1)};$('wait').append(b)}}
 async function openSong(k,p){const run=++R.run,s=R.set[k];bar(true,3000);R.k=k;R.doc?.destroy();R.doc=null;R.box={};$('pg').hidden=true;E.undo=[];R.ann={p:{}};$('rt').textContent=(R.set.length>1?(k+1)+'/'+R.set.length+' · ':'')+s.t;$('rp').textContent='';wait('Chargement…');
  try{const[u,an]=await Promise.all([pdf(s),get('ann:'+s.id)]);if(run!==R.run)return;R.ann=an||{p:{}};const d=await pdfjsLib.getDocument({data:u.slice(),isEvalSupported:false}).promise;if(run!==R.run)return d.destroy();R.doc=d;R.p=p<0?d.numPages:1;await draw(p<0);const n=R.set[k+1];if(n)pdf(n).catch(()=>{})}
- catch(e){if(run===R.run)wait(e?.code==='offline'?'Cette partition n’est pas encore sur cet appareil et Drive est injoignable.':e?.code==='format'?'Drive n’a pas renvoyé un PDF lisible.':why(e),true)}}
+ catch(e){if(run===R.run)wait(e?.code==='offline'?'Cette partition n’est pas encore sur cet appareil et Drive est injoignable.':e?.code==='format'?'Drive n’a pas renvoyé un PDF lisible.':e?.code==='acces'?'Drive ne trouve plus ce fichier : il a été déplacé, remplacé ou n’est plus partagé. La liste est en cours d’actualisation, ferme puis rouvre le morceau.':e?.code?why(e):'Cet appareil n’arrive pas à afficher ce PDF ('+(e?.name||'erreur')+' : '+String(e?.message||e).slice(0,120)+').',true);if(run===R.run&&e?.code==='acces')sync()}}
 /* Cherche la zone encrée pour supprimer les marges blanches */
 async function crop(pg,p){const B=R.box,run=R.run;if(B[p])return B[p];const v=pg.getViewport({scale:1}),k=500/Math.max(v.width,v.height),w=pg.getViewport({scale:k}),c=document.createElement('canvas');c.width=Math.ceil(w.width);c.height=Math.ceil(w.height);const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:w}).promise.catch(e=>{if(run===R.run)throw e});
  const d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,e=0,f=0;for(let i=0,y=0;y<c.height;y++)for(let X=0;X<c.width;X++,i+=4)if(d[i]+d[i+1]+d[i+2]<600){if(X<a)a=X;if(X>e)e=X;if(y<b)b=y;if(y>f)f=y}
