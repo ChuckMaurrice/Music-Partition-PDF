@@ -43,7 +43,7 @@ li{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 .on .ok{background:var(--red);border-color:var(--red);color:#fff}
 .ico{width:44px;padding:0;font-size:19px;flex:none}
 .ico:disabled{opacity:.25;cursor:default}
-.pri{background:var(--red);color:#fff}.sec{border:1.5px solid var(--line)}
+a{color:var(--mark)}.pri{background:var(--red);color:#fff}.sec{border:1.5px solid var(--line)}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
 .row input{flex:1 1 180px;height:46px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px}
 h2{font:700 32px/1.05 "Barlow Condensed",Impact,sans-serif;margin:8px 0;overflow-wrap:anywhere}
@@ -91,7 +91,7 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 <div class="tabs" role="tablist"><button role="tab" id="tab-lib">Morceaux</button><button role="tab" id="tab-lists">Listes</button><button role="tab" id="tab-set">Paramètres</button></div></div></header>
 <main class="w">
 <form id="setup" hidden><h2>Colle le lien de ton dossier</h2><label for="surl">Lien du dossier Google Drive</label><input id="surl" inputmode="url" placeholder="https://drive.google.com/drive/folders/…" autocomplete="off"><p id="serr" role="alert"></p><div class="row"><button class="pri" id="sgo">Afficher mes partitions</button><button type="button" class="sec" id="sno" hidden>Annuler</button></div>
-<h3>Où trouver ce lien</h3><ol><li>Dans Google Drive, ouvre le menu ⋮ du dossier, puis Partager.</li><li>Sous Accès général, choisis « Tous les utilisateurs disposant du lien », en lecteur.</li><li>Touche « Copier le lien » et colle-le ici.</li></ol><h3>Numéroter tes morceaux</h3><p>C’est facultatif. Commence le nom du fichier par le numéro : « 48 - Sweet Caroline.pdf ».</p><p>Toute personne qui a ce lien peut lire le dossier : ne le diffuse pas.</p></form>
+<h3>Où trouver ce lien</h3><ol><li>Dans Google Drive, ouvre le menu ⋮ du dossier, puis Partager.</li><li>Sous Accès général, choisis « Tous les utilisateurs disposant du lien », en lecteur.</li><li>Touche « Copier le lien » et colle-le ici.</li></ol><h3>Numéroter tes morceaux</h3><p>C’est facultatif. Commence le nom du fichier par le numéro : « 48 - Sweet Caroline.pdf ».</p><p>Toute personne qui a ce lien peut lire le dossier : ne le diffuse pas.</p><p><a href="confidentialite.html">Confidentialité</a></p></form>
 <section id="lib"><input id="q" type="search" placeholder="Titre ou numéro" aria-label="Chercher un morceau" autocomplete="off">
 <div id="chips"></div><ul id="songs"></ul><p class="msg" id="empty" hidden></p>
 </section>
@@ -102,7 +102,7 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 <h2>Numéros des morceaux</h2><p>Le numéro vient du début du nom du fichier dans Drive. Par exemple, « 48 - Sweet Caroline.pdf » donne le numéro 48. « 48. », « 48_ » et « N°48 » marchent aussi, et « 20-21 - » pour un morceau sur deux numéros.</p><p>Sans numéro, les morceaux sont classés par ordre alphabétique. Après avoir renommé un fichier, touche « Actualiser depuis Drive ».</p>
 <h2>Lecture</h2><div class="row" role="group" aria-label="Affichage de la page"><button class="sec opt" data-fit="1">Page entière</button><button class="sec opt" data-fit="">Pleine largeur</button></div><div class="row" role="group" aria-label="Couleurs"><button class="sec opt" data-night="">Fond blanc</button><button class="sec opt" data-night="1">Fond noir</button></div>
 <h2>Annotations et listes</h2><p>Dans une partition, touche le crayon pour surligner ou écrire. Le PDF dans Drive n’est jamais modifié.</p><div id="gbox"><p id="gstat"></p><div class="row"><button class="sec" id="gsync"></button></div></div><p>Sans synchronisation, tu peux passer tes annotations par un fichier : envoie-le, puis ouvre-le ici sur l’autre appareil.</p><div class="row"><button class="sec" id="aout">Envoyer mes annotations</button><button class="sec" id="ain">Ouvrir un fichier d’annotations</button><input type="file" id="afile" hidden></div>
-<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 8</p>
+<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 9 · <a href="confidentialite.html">Confidentialité</a></p>
 </section>
 </main>
 <div id="pick" hidden><div class="w"><span id="pickt"></span><button class="pri" id="pickok">Terminé</button></div></div>
@@ -300,7 +300,7 @@ async function mergeAnn(ann){let n=0,ok=true;const now=!$('reader').hidden&&R.se
   for(const[p,g]of Object.entries(s?.p||{}))if(/^\d+$/.test(p)&&g?.u>(m.p[p]?.u||0)&&Array.isArray(g.i)&&!(live&&R.edit&&+p===R.p)){m.p[p]={u:+g.u,i:g.i.map(okItem).filter(Boolean)};ch=true}
   if(ch){n++;ok=await put('ann:'+id,m)&&ok;if(live&&!R.edit)paint()}}return{n,ok}}
 /* Synchronisation : un seul fichier dans l'espace réservé à l'appli sur le Drive de l'utilisateur (portée drive.appdata, sans accès à ses fichiers) */
-const CLIENT='',G={on:false,need:false,tok:null,at:0,mail:'',busy:false,again:false},gsave=()=>put('google',{on:G.on,need:G.need,tok:G.tok,mail:G.mail,ask:G.ask});
+const CLIENT='173372935219-qre7ldp75c0i26dra78lf1mriubqh8n1.apps.googleusercontent.com',G={on:false,need:false,tok:null,at:0,mail:'',busy:false,again:false},gsave=()=>put('google',{on:G.on,need:G.need,tok:G.tok,mail:G.mail,ask:G.ask});
 const fresh=()=>G.tok&&G.tok.exp>Date.now()+6e4;let gt;
 function soon(){if(!G.on)return;clearTimeout(gt);gt=setTimeout(cloud,1500)}
 async function login(silent){G.ask={s:crypto.randomUUID(),silent:!!silent,t:Date.now()};await gsave();location.assign('https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:CLIENT,redirect_uri:location.origin+location.pathname,response_type:'token',scope:'https://www.googleapis.com/auth/drive.appdata',state:G.ask.s,...(silent?{prompt:'none'}:{}),...(G.mail?{login_hint:G.mail}:{})}))}
