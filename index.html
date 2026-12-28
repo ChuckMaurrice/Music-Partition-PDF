@@ -103,7 +103,7 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 <h2>Numéros des morceaux</h2><p>Le numéro vient du début du nom du fichier dans Drive. Par exemple, « 48 - Sweet Caroline.pdf » donne le numéro 48. « 48. », « 48_ » et « N°48 » marchent aussi, et « 20-21 - » pour un morceau sur deux numéros.</p><p>Sans numéro, les morceaux sont classés par ordre alphabétique. Après avoir renommé un fichier, touche « Tout synchroniser ».</p>
 <h2>Lecture</h2><div class="row" role="group" aria-label="Affichage de la page"><button class="sec opt" data-fit="1">Page entière</button><button class="sec opt" data-fit="">Pleine largeur</button></div><div class="row" role="group" aria-label="Couleurs"><button class="sec opt" data-night="">Fond blanc</button><button class="sec opt" data-night="1">Fond noir</button></div>
 <h2>Annotations</h2><p>Dans une partition, touche le crayon pour surligner ou écrire. Le PDF dans Drive n’est jamais modifié.</p><div id="fbox"><p>Sans compte Google connecté, tu peux passer tes annotations par un fichier : envoie-le, puis ouvre-le ici sur l’autre appareil.</p><div class="row"><button class="sec" id="aout">Envoyer mes annotations</button><button class="sec" id="ain">Ouvrir un fichier d’annotations</button><input type="file" id="afile" hidden></div></div>
-<h2>Appareils</h2><p>Sur un autre appareil, connecte le même compte Google : ton dossier suit. Sans compte, ce lien ouvre l’appli avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 15 · <a href="confidentialite.html">Confidentialité</a></p>
+<h2>Appareils</h2><p>Sur un autre appareil, connecte le même compte Google : ton dossier suit. Sans compte, ce lien ouvre l’appli avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 16 · <a href="confidentialite.html">Confidentialité</a></p>
 </section>
 </main>
 <div id="pick" hidden><div class="w"><span id="pickt"></span><button class="pri" id="pickok">Terminé</button></div></div>
@@ -181,7 +181,7 @@ async function pdf(s){const k='pdf:'+ver(s),c=await get(k);if(c)return c;if(!fly
 let fp=null;function fill(){return fp||=load().finally(()=>fp=null)}
 async function load(){const key=s=>'pdf:'+ver(s),miss=()=>S.songs.filter(s=>!S.have.has(key(s))),todo=miss(),all=todo.length;let ok=0,err;if(!all)return{ko:0};loadingAll=true;
  const m=await listBox(true).catch(()=>null);if(m)todo.sort((a,b)=>m.has(key(b))-m.has(key(a)));
- const work=async()=>{for(let s;s=todo.shift();){try{await pdf(s);ok++}catch(e){err=e;if(e?.code==='offline')todo.length=0;else if(['cle','quota','bloque'].includes(e?.code))todo.splice(0,1e9,...todo.filter(s=>relais.m?.has(key(s))))}status(`Chargement… ${ok} sur ${all}`)}};
+ const work=async()=>{for(let s;s=todo.shift();){try{await pdf(s);ok++}catch(e){err=e;if(e?.code==='offline')todo.length=0;else if(['cle','quota','bloque'].includes(e?.code))todo.splice(0,1e9,...todo.filter(s=>relais.m?.has(key(s))))}status(`Chargement… ${ok} sur ${all}`);if(!$('set').hidden)renderSet()}};
  await Promise.all([work(),work()]);navigator.storage?.persist?.();loadingAll=false;status(total());render();return{ko:miss().length,err}}
 /* Le bouton : partitions, annotations et listes. Ensuite S.auto refait la même chose à chaque ouverture.
    Si l'accès Google a expiré, on passe d'abord par Google puis on reprend ici (avant : ce qui avait déjà changé). */
@@ -279,7 +279,7 @@ function shut(){if(history.state?.r)history.back();else close_()}
 addEventListener('popstate',()=>{if(!$('reader').hidden)close_()});
 function close_(){if(R.edit)edit(false);R.run++;R.doc?.destroy();R.doc=null;$('reader').hidden=true;lock?.release().catch(()=>{});lock=null;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});if(!syncing&&!loadingAll&&S.songs.length)status(total())}
 $('close').onclick=shut;$('stage').onclick=e=>{if(R.edit){if(E.txt)$('ttxt').focus();return}const r=$('stage').getBoundingClientRect();const x=(e.clientX-r.left)/r.width;x<.3?go(-1):x>.55?go(1):bar($('bar').hidden,6000)};
-$('fit').onclick=()=>{R.fit=!R.fit;pref();draw()};$('night').onclick=()=>{R.night=!R.night;pref();draw()};
+$('fit').onclick=()=>{R.fit=!R.fit;pref();draw()};$('night').onclick=()=>{R.night=!R.night;pref();draw(false,true)};
 $('full').hidden=!document.fullscreenEnabled;$('full').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>toast('Plein écran refusé par cet appareil.'))};
 addEventListener('keydown',e=>{if($('reader').hidden)return;if(R.edit){if(e.key==='Escape')E.txt?closeText(false):edit(false);else if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!E.txt){e.preventDefault();undo()}return}const d={ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(e.key==='Escape')shut();else if(d&&!(e.key===' '&&e.target.closest('#bar'))){e.preventDefault();go(d)}});
 let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!$('reader').hidden)draw(false,R.edit)},120)});ro.observe($('stage'));
@@ -292,7 +292,14 @@ const items=()=>R.ann.p[R.p]?.i||[],kind=t=>t==='h'?'h':'p';
 const trace=d=>{if(d.length<4)return`M${d[0]} ${d[1]}l.01 0`;let o=`M${d[0]} ${d[1]}`;for(let i=2;i<d.length-2;i+=2)o+=`Q${d[i]} ${d[i+1]} ${(d[i]+d[i+2])/2} ${(d[i+1]+d[i+3])/2}`;return o+`L${d.at(-2)} ${d.at(-1)}`};
 function paint(list=items()){const el=a=>a.k==='t'?`<text class="p${+a.c}" data-i="${list.indexOf(a)}" x="${+a.x}" y="${+a.y}" font-size="${+a.s}" stroke-width="${a.s*.22}">${esc(a.t)}</text>`:`<path class="${a.k==='h'?'h h':'p'}${+a.c}" d="${trace(a.d.map(Number))}" stroke-width="${+a.w}"/>`;
  $('ann').innerHTML=list.filter(a=>a.k==='h').map(el).join('')+list.filter(a=>a.k!=='h').map(el).join('');$('eundo').disabled=!E.undo.length}
-function commit(p,l){R.ann.p[p]={u:Date.now(),i:l};put('ann:'+R.set[R.k].id,R.ann).then(ok=>{if(!ok)toast('Annotation non enregistrée : cet appareil refuse le stockage.')});paint()}
+/* Chaque trait a une empreinte tirée de son contenu : deux appareils peuvent modifier la même page sans s'écraser.
+   Page = {u, i:[éléments], x:{empreinte:date d'effacement}, r:{empreinte:date de remise}} */
+const mark=a=>{const t=a.k==='t'?['t',a.c,a.s,a.x,a.y,a.t]:[a.k,a.c,a.w,a.d],s=JSON.stringify(t);let h=0xdeadbeef,g=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h=Math.imul(h^c,2654435761);g=Math.imul(g^c,1597334677)}return'h'+(h>>>0).toString(36)+(g>>>0).toString(36)};
+function join(a,b){const x={...a.x},r={...a.r},i=[],seen=new Set;for(const[o,k]of[[x,b.x],[r,b.r]])for(const[h,t]of Object.entries(k||{}))if(/^h[0-9a-z]+$/.test(h)&&Number.isFinite(t))o[h]=Math.max(o[h]||0,t);
+ for(const e of[...a.i,...b.i]){const h=mark(e);if(seen.has(h)||x[h]>(r[h]||0))continue;seen.add(h);i.push(e)}return{u:Math.max(a.u||0,b.u||0),i,x,r}}
+const sign=g=>g?JSON.stringify([g.i.map(mark).sort(),Object.entries(g.x||{}).sort(),Object.entries(g.r||{}).sort()]):'';
+const clean1=g=>({u:Number.isFinite(g.u)?g.u:0,i:g.i.map(okItem).filter(Boolean),x:g.x,r:g.r});
+function commit(p,l){const g=R.ann.p[p]||{i:[]},x={...g.x},r={...g.r},had=new Set(g.i.map(mark)),has=new Set(l.map(mark)),now=Date.now();for(const h of had)if(!has.has(h))x[h]=Math.max(now,(r[h]||0)+1);for(const h of has)if(!had.has(h)&&x[h])r[h]=Math.max(now,x[h]);R.ann.p[p]={u:now,i:l,x,r};put('ann:'+R.set[R.k].id,R.ann).then(ok=>{if(!ok)toast('Annotation non enregistrée : cet appareil refuse le stockage.')});paint()}
 function change(l){if(!E.kept){E.kept=true;navigator.storage?.persist?.()}E.undo.push([R.p,items()]);commit(R.p,l)}
 function undo(){const u=E.undo.pop();if(!u)return;const turn=u[0]!==R.p;R.p=u[0];commit(...u);if(turn)draw(false,true)}
 function edit(on){if(on&&!R.doc)return;if(!on)closeText(true);R.edit=on;E.z=1;E.pts.clear();E.cur=E.pin=null;$('tools').hidden=!on;bar(!on,3000);tools();$('stage').focus();draw();if(!on)soon()}
@@ -333,10 +340,10 @@ function closeText(ok){const t=E.txt;if(!t)return;E.txt=null;$('tform').hidden=t
  if(t.i>=0){if(v!==l[t.i].t)change(v?l.map((a,i)=>i===t.i?{...a,t:v}:a):l.filter((a,i)=>i!==t.i))}else if(v)change([...l,{k:'t',c:E.col.p,s,x:t.x,y:+(t.y+s*.35).toFixed(1),t:v}])}
 $('tform').onsubmit=e=>{e.preventDefault();closeText(true)};
 const allAnn=async()=>{const o={};for(const k of await keys())if(String(k).startsWith('ann:'))o[k.slice(4)]=await get(k);return o};
-/* Fusion : pour chaque page, la version la plus récente gagne */
+/* Fusion : on garde les traits des deux côtés, sauf ceux effacés d'un côté ou de l'autre */
 async function mergeAnn(ann){let n=0,ok=true;const now=!$('reader').hidden&&R.set[R.k]?.id;for(const[id,s]of Object.entries(ann||{})){if(!/^[\w-]{2,}$/.test(id))continue;const live=id===now&&R.doc,m=live?R.ann:await get('ann:'+id)||{p:{}};let ch=false;
-  for(const[p,g]of Object.entries(s?.p||{}))if(/^\d+$/.test(p)&&g?.u>(m.p[p]?.u||0)&&Array.isArray(g.i)&&!(live&&R.edit&&+p===R.p)){m.p[p]={u:+g.u,i:g.i.map(okItem).filter(Boolean)};ch=true}
-  if(ch){n++;ok=await put('ann:'+id,m)&&ok;if(live&&!R.edit)paint()}}return{n,ok}}
+  for(const[p,g]of Object.entries(s?.p||{}))if(/^\d+$/.test(p)&&Array.isArray(g?.i)&&!(live&&R.edit&&+p===R.p)){const j=join(m.p[p]||{i:[]},clean1(g));if(sign(j)!==sign(m.p[p])){m.p[p]=j;ch=true}}
+  if(ch){n++;ok=await put('ann:'+id,m)&&ok;if(live){E.undo=[];paint()}}}return{n,ok}}
 /* Synchronisation : un seul fichier dans l'espace réservé à l'appli sur le Drive de l'utilisateur (portée drive.appdata, sans accès à ses fichiers) */
 const CLIENT='173372935219-qre7ldp75c0i26dra78lf1mriubqh8n1.apps.googleusercontent.com',G={on:false,need:false,tok:null,at:0,mail:'',busy:false,again:false},gsave=()=>put('google',{on:G.on,need:G.need,tok:G.tok,mail:G.mail,ask:G.ask});
 const fresh=()=>G.tok&&G.tok.exp>Date.now()+6e4;let gt;
@@ -352,7 +359,10 @@ async function cloud(){if(!G.on||!fresh())return;if(G.busy){G.again=true;return}
   const dirs=seen.map(o=>o.dir).filter(d=>/^[\w-]{10,}$/.test(d?.id)&&Number.isFinite(d.u)).sort((a,b)=>b.u-a.u),there=dirs[0];
   if(there&&(!cfg||there.u>(cfg.u||1))){if(cfg?.id===there.id){cfg.u=there.u;await put('cfg',cfg)}else if($('reader').hidden&&($('setup').hidden||!cfg&&!$('surl').value)){if(cfg)S.hello='Dossier changé depuis un autre appareil.';await take(there.id,there.u)}}
   relais.ok=!!cfg&&(!there||there.id===cfg.id||(cfg.u||1)>there.u);const mine=cfg&&{id:cfg.id,u:cfg.u||1},dir=mine&&(!there||mine.u>there.u)?mine:there;
-  const ann=await allAnn(),o=seen[0],diff=!o||dir&&dir.u>(o.dir?.u||0)||seen.length>1||Object.entries(ann).some(([id,s])=>Object.entries(s.p).some(([p,g])=>g.u>(o.ann?.[id]?.p?.[p]?.u||0)))||S.all.some(l=>(l.u||0)>(o.lists?.find(x=>x.id===l.id)?.u??-1));
+  const ann=await allAnn(),o=seen[0];
+  /* La page en cours d'annotation n'a pas été fusionnée sur l'appareil : on la fusionne au moins dans ce qu'on envoie */
+  for(const f of seen)for(const[id,s]of Object.entries(f.ann||{}))for(const[p,g]of Object.entries(s?.p||{}))if(ann[id]?.p[p]&&Array.isArray(g?.i))ann[id]={...ann[id],p:{...ann[id].p,[p]:join(ann[id].p[p],clean1(g))}};
+  const diff=!o||dir&&dir.u>(o.dir?.u||0)||seen.length>1||Object.entries(ann).some(([id,s])=>Object.entries(s.p).some(([p,g])=>sign(g)!==(Array.isArray(o.ann?.[id]?.p?.[p]?.i)?sign(clean1(o.ann[id].p[p])):'')))||S.all.some(l=>(l.u||0)>(o.lists?.find(x=>x.id===l.id)?.u??-1));
   if(diff){const body=JSON.stringify({app:'mes-partitions',v:1,ann,lists:S.all,...(dir?{dir:{id:dir.id,u:dir.u}}:{})});if(files[0])await gapi('upload/drive/v3/files/'+files[0].id,{uploadType:'media',fields:'id'},{method:'PATCH',headers:{'Content-Type':'application/json'},body});
    else{const b='----partitions'+crypto.randomUUID();await gapi('upload/drive/v3/files',{uploadType:'multipart',fields:'id'},{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:`--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({name:'mes-partitions.json',parents:['appDataFolder']})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${b}--`})}}
   if(!G.mail){G.mail=(await gapi('drive/v3/about',{fields:'user(emailAddress)'}).catch(()=>null))?.user?.emailAddress||'';await gsave()}
