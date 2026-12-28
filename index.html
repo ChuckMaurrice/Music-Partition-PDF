@@ -98,11 +98,11 @@ header .w{padding-top:calc(22px + env(safe-area-inset-top))}
 <section id="lists" hidden></section>
 <section id="set" hidden>
 <h2>Dossier de partitions</h2><p id="fname"></p><p id="miss" hidden></p><div class="row"><button class="pri" id="chg">Changer de dossier</button><button class="sec" id="sync">Actualiser depuis Drive</button></div>
-<h2>Jouer sans réseau</h2><p id="onhere"></p><div class="row"><button class="sec" id="all">Tout charger sur cet appareil</button></div>
+<h2>Jouer sans réseau</h2><p id="onhere"></p><div class="row"><button class="sec" id="all">Mettre à jour et tout charger</button></div>
 <h2>Numéros des morceaux</h2><p>Le numéro vient du début du nom du fichier dans Drive. Par exemple, « 48 - Sweet Caroline.pdf » donne le numéro 48. « 48. », « 48_ » et « N°48 » marchent aussi, et « 20-21 - » pour un morceau sur deux numéros.</p><p>Sans numéro, les morceaux sont classés par ordre alphabétique. Après avoir renommé un fichier, touche « Actualiser depuis Drive ».</p>
 <h2>Lecture</h2><div class="row" role="group" aria-label="Affichage de la page"><button class="sec opt" data-fit="1">Page entière</button><button class="sec opt" data-fit="">Pleine largeur</button></div><div class="row" role="group" aria-label="Couleurs"><button class="sec opt" data-night="">Fond blanc</button><button class="sec opt" data-night="1">Fond noir</button></div>
 <h2>Annotations et listes</h2><p>Dans une partition, touche le crayon pour surligner ou écrire. Le PDF dans Drive n’est jamais modifié.</p><div id="gbox"><p id="gstat"></p><div class="row"><button class="sec" id="gsync"></button></div></div><p>Sans synchronisation, tu peux passer tes annotations par un fichier : envoie-le, puis ouvre-le ici sur l’autre appareil.</p><div class="row"><button class="sec" id="aout">Envoyer mes annotations</button><button class="sec" id="ain">Ouvrir un fichier d’annotations</button><input type="file" id="afile" hidden></div>
-<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 11 · <a href="confidentialite.html">Confidentialité</a></p>
+<h2>Appareils</h2><p>Le lien ouvre l’appli sur un autre appareil avec ton dossier et tes listes actuelles.</p><div class="row"><button class="sec" id="share">Relier un autre appareil</button><button class="sec" id="out">Déconnecter cet appareil</button></div><p>Version 12 · <a href="confidentialite.html">Confidentialité</a></p>
 </section>
 </main>
 <div id="pick" hidden><div class="w"><span id="pickt"></span><button class="pri" id="pickok">Terminé</button></div></div>
@@ -167,17 +167,18 @@ const sub=(p,n)=>p?p+'\n'+n:n,under=(d,p)=>!p||d===p||d.startsWith(p+'\n');
 function levels(){const out=[];for(let p='';;){const l=S.songs.filter(s=>under(s.dir,p)),kids=[...new Set(l.filter(s=>s.dir!==p).map(s=>sub(p,s.dir.slice(p?p.length+1:0).split('\n')[0])))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
  if(!kids.length)return out;if(kids.length===1&&l.every(s=>s.dir!==p)){p=kids[0];continue}out.push({p,kids});p=S.dir&&kids.find(k=>under(S.dir,k));if(!p)return out}}
 const where=s=>(S.dir&&s.dir!==S.dir?s.dir.slice(S.dir.length+1):S.dir?'':s.dir).replace(/\n/g,' › ');
-async function sync(){if(syncing||!cfg)return;syncing=true;$('sync').disabled=true;status('Lecture du dossier Drive…');const c=cfg;
+let sp=null;function sync(){return sp||=lire().finally(()=>sp=null)}
+async function lire(){if(!cfg)return;syncing=true;$('sync').disabled=true;status('Lecture du dossier Drive…');const c=cfg;
  try{const d=await root(c.id),l=await walk(c.id,'',[]);if(c===cfg){S.seen=Date.now();S.nom=d.name;await put('nom',d.name);S.songs=[...l];await put('songs',S.songs);S.miss=l.miss;await put('miss',S.miss);if(S.miss.length&&$('set').hidden)toast(S.miss.length+' raccourci(s) illisible(s). Détail dans Paramètres.');await clean();status(total());render();renew()}}
  catch(e){if(c===cfg){status((S.songs.length?total()+' · ':'')+why(e));if(!S.songs.length)render(why(e))}}
- syncing=false;$('sync').disabled=false;if(c!==cfg)sync()}
+ syncing=false;$('sync').disabled=false;if(c!==cfg)setTimeout(sync)}
 async function clean(){const live=new Set(S.songs.map(s=>'pdf:'+ver(s)));S.have=new Set;for(const k of await keys())if(String(k).startsWith('pdf:'))live.has(k)?S.have.add(k):await del(k)}
 function bytes(b){const u=new Uint8Array(b);if(!String.fromCharCode(...u.slice(0,1024)).includes('%PDF'))throw{code:'format'};return u}
 const flying=new Map();
 async function pdf(s){const k='pdf:'+ver(s),c=await get(k);if(c)return c;if(!flying.has(k))flying.set(k,(async()=>{const u=bytes(await file(s.id));await put(k,u);S.have.add(k);return u})().finally(()=>flying.delete(k)));return flying.get(k)}
-async function loadAll(){if(loadingAll)return;loadingAll=true;$('all').disabled=true;const todo=S.songs.filter(s=>!S.have.has('pdf:'+ver(s)));let ok=0,ko=0,err;
+async function loadAll(){if(loadingAll)return;loadingAll=true;$('all').disabled=true;const old=new Set(S.songs.map(s=>s.id)),t0=Date.now();await sync();const neuf=S.songs.filter(s=>!old.has(s.id)).length,parti=[...old].filter(i=>!S.songs.some(s=>s.id===i)).length,vu=(S.seen||0)>=t0,todo=S.songs.filter(s=>!S.have.has('pdf:'+ver(s)));let ok=0,ko=0,err;
  const work=async()=>{for(let s;s=todo.shift();){try{await pdf(s);ok++}catch(e){ko++;err=e;if(['offline','cle','quota','bloque'].includes(e?.code))todo.length=0}status(`Chargement… ${ok} faits, ${todo.length} restants`)}};
- await Promise.all([work(),work()]);navigator.storage?.persist?.();loadingAll=false;$('all').disabled=false;status(total());render();toast(ko?ko+' non chargé(s). '+why(err):'Toutes les partitions sont sur cet appareil.')}
+ await Promise.all([work(),work()]);navigator.storage?.persist?.();loadingAll=false;$('all').disabled=false;status(total());render();toast(ko?ko+' non chargé(s). '+why(err):vu?'Tout est à jour sur cet appareil'+(neuf||parti?' : '+[neuf&&neuf+' ajoutée'+(neuf>1?'s':''),parti&&parti+' retirée'+(parti>1?'s':'')].filter(Boolean).join(', '):'')+'.':'Drive injoignable : la liste n’a pas pu être vérifiée.')}
 
 /* Bibliothèque */
 const num=s=>s.n?parseInt(s.n):1e6;
