@@ -6,6 +6,6 @@ Chaque musicien colle le lien de son dossier Google Drive, partagé avec « Tous
 
 `KEY` dans `index.html` est une clé d'API Google Drive publique par nature : elle doit être limitée à l'API Google Drive et à l'adresse du site.
 
-Les annotations (surligneur, stylo, texte) sont posées par-dessus la page : les PDF ne sont jamais modifiés. Elles restent sur l'appareil et, avec les listes et l'identifiant du dossier, se synchronisent par l'espace que Google Drive réserve à l'appli (`drive.appdata`) quand `CLIENT` contient un identifiant client OAuth de type application Web, avec l'adresse du site en URI de redirection. Si `CLIENT` est vide, la synchronisation est masquée.
+Les annotations (surligneur, stylo, texte) sont posées par-dessus la page : les PDF ne sont jamais modifiés. Elles restent sur l'appareil et, avec les listes et l'identifiant du dossier, se synchronisent par l'espace que Google Drive réserve à l'appli (`drive.appdata`) quand `CLIENT` contient un identifiant client OAuth de type application Web, avec l'adresse du site en URI de redirection. L'appli y garde aussi une copie des PDF chargés : Google bloque parfois les téléchargements anonymes d'une connexion, jamais constaté pour ceux faits avec le compte. Si `CLIENT` est vide, la synchronisation est masquée.
 
 Après une modification du code, changer `V` dans `sw.js`.
